@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { CATEGORY_GROUPS } from "@/lib/constants";
 import { toMinor } from "@/lib/money";
 import { slugify } from "@/lib/utils";
 import { saveImageUpload } from "@/lib/uploads";
-import { setSetting } from "@/lib/settings";
+import { setSetting, type SettingKey } from "@/lib/settings";
 import { sendOrderStatusUpdate } from "@/lib/email";
 import { GENDERS, ORDER_STATUSES, PAYMENT_STATUSES } from "@/lib/constants";
 
@@ -176,6 +177,7 @@ export async function saveCategory(_: AdminState, formData: FormData): Promise<A
       slug: z.string().trim().max(60).optional(),
       description: z.string().trim().max(300).optional(),
       image: z.string().trim().max(500).optional(),
+      group: z.enum(CATEGORY_GROUPS).default("CLOTHING"),
       sortOrder: z.coerce.number().int().min(0).max(999).default(0),
     })
     .safeParse(Object.fromEntries(formData));
@@ -194,7 +196,7 @@ export async function saveCategory(_: AdminState, formData: FormData): Promise<A
       return { error: e instanceof Error ? e.message : "Upload failed" };
     }
   }
-  const data = { name: rest.name, slug, description: rest.description || null, image, sortOrder: rest.sortOrder };
+  const data = { name: rest.name, slug, description: rest.description || null, image, group: rest.group, sortOrder: rest.sortOrder };
   if (id) await prisma.category.update({ where: { id }, data });
   else await prisma.category.create({ data });
   refreshStore();
@@ -250,6 +252,8 @@ const zoneSchema = z.object({
   name: z.string().trim().min(2, "Zone name is required").max(80),
   fee: z.string().min(1, "Fee is required"),
   eta: z.string().trim().min(2, "Delivery time is required").max(60),
+  state: z.string().trim().max(60).optional(),
+  freeOver: z.string().trim().optional(),
   sortOrder: z.coerce.number().int().min(0).max(999).default(0),
 });
 
@@ -259,7 +263,19 @@ export async function saveZone(_: AdminState, formData: FormData): Promise<Admin
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const fee = toMinor(parsed.data.fee);
   if (!Number.isFinite(fee)) return { error: "Enter a valid fee (0 for free)." };
-  const data = { name: parsed.data.name, fee, eta: parsed.data.eta, sortOrder: parsed.data.sortOrder, active: formData.get("active") === "on" };
+  // Free over: empty = use the store-wide threshold, 0 = always free, amount = this state's own threshold.
+  const freeRaw = parsed.data.freeOver ?? "";
+  const freeOver = freeRaw === "" ? null : toMinor(freeRaw);
+  if (freeOver !== null && !Number.isFinite(freeOver)) return { error: "Free-delivery amount must be a number, 0, or empty." };
+  const data = {
+    name: parsed.data.name,
+    state: parsed.data.state || null,
+    fee,
+    freeOver,
+    eta: parsed.data.eta,
+    sortOrder: parsed.data.sortOrder,
+    active: formData.get("active") === "on",
+  };
   if (parsed.data.id) await prisma.deliveryZone.update({ where: { id: parsed.data.id }, data });
   else await prisma.deliveryZone.create({ data });
   revalidatePath("/admin/delivery");
@@ -282,4 +298,116 @@ export async function saveFreeDelivery(_: AdminState, formData: FormData): Promi
   await setSetting("freeDeliveryThreshold", String(minor));
   refreshStore();
   return { success: minor ? "Free delivery threshold saved." : "Free delivery disabled." };
+}
+
+// ---------------------------------------------------------------- store settings
+
+export async function saveSettings(_: AdminState, formData: FormData): Promise<AdminState> {
+  await requireAdmin();
+  const text = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
+  const values: Partial<Record<SettingKey, string>> = {
+    requireAccount: formData.get("requireAccount") === "on" ? "1" : "0",
+    announcement: text("announcement", 160),
+    heroProductSlug: text("heroProductSlug", 120),
+    heroHeadline: text("heroHeadline", 60) || "Timeless Elegance",
+    heroCopy: text("heroCopy", 300),
+  };
+  for (const [k, v] of Object.entries(values)) await setSetting(k as SettingKey, v!);
+  refreshStore();
+  return { success: "Settings saved." };
+}
+
+// ---------------------------------------------------------------- customers & team
+
+export async function setUserRole(formData: FormData) {
+  const me = await requireAdmin();
+  const id = String(formData.get("id"));
+  const role = formData.get("role") === "ADMIN" ? "ADMIN" : "CUSTOMER";
+  if (id === me.id) return; // admins can't remove their own access
+  await prisma.user.update({ where: { id }, data: { role } });
+  revalidatePath("/admin/customers");
+}
+
+export async function grantAdminByEmail(_: AdminState, formData: FormData): Promise<AdminState> {
+  await requireAdmin();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!z.string().email().safeParse(email).success) return { error: "Enter a valid email." };
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) return { error: "No account uses that email yet. Ask them to sign up first, then try again." };
+  await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
+  revalidatePath("/admin/customers");
+  return { success: `${user.name} is now an admin.` };
+}
+
+// ---------------------------------------------------------------- discount codes
+
+export async function saveDiscount(_: AdminState, formData: FormData): Promise<AdminState> {
+  await requireAdmin();
+  const parsed = z
+    .object({
+      id: z.string().optional(),
+      code: z.string().trim().min(3, "Codes need at least 3 characters").max(30).regex(/^[A-Za-z0-9_-]+$/, "Use letters, numbers, - or _ only"),
+      type: z.enum(["PERCENT", "FIXED"]),
+      value: z.string().min(1, "Enter a value"),
+      minSubtotal: z.string().optional(),
+      maxUses: z.string().optional(),
+      startsAt: z.string().optional(),
+      endsAt: z.string().optional(),
+    })
+    .safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const d = parsed.data;
+  const value = d.type === "PERCENT" ? Math.round(Number(d.value)) : toMinor(d.value);
+  if (!Number.isFinite(value) || value <= 0) return { error: "Enter a valid discount value." };
+  if (d.type === "PERCENT" && value > 100) return { error: "A percentage can't be more than 100." };
+  const minSubtotal = d.minSubtotal ? toMinor(d.minSubtotal) : 0;
+  if (!Number.isFinite(minSubtotal)) return { error: "Enter a valid minimum order." };
+  const maxUses = d.maxUses ? Math.floor(Number(d.maxUses)) : null;
+  if (maxUses !== null && (!Number.isFinite(maxUses) || maxUses < 1)) return { error: "Usage limit must be 1 or more (or empty)." };
+  const date = (v?: string) => (v ? new Date(v) : null);
+  const code = d.code.toUpperCase();
+  const clash = await prisma.discountCode.findFirst({ where: { code, ...(d.id && { id: { not: d.id } }) } });
+  if (clash) return { error: `The code ${code} already exists.` };
+  const data = {
+    code,
+    type: d.type,
+    value,
+    minSubtotal,
+    maxUses,
+    startsAt: date(d.startsAt),
+    endsAt: date(d.endsAt),
+    active: formData.get("active") === "on",
+  };
+  if (d.id) await prisma.discountCode.update({ where: { id: d.id }, data });
+  else await prisma.discountCode.create({ data });
+  revalidatePath("/admin/discounts");
+  return { success: d.id ? "Code saved." : `Code ${code} created.` };
+}
+
+export async function deleteDiscount(formData: FormData) {
+  await requireAdmin();
+  await prisma.discountCode.delete({ where: { id: String(formData.get("id")) } });
+  revalidatePath("/admin/discounts");
+  redirect("/admin/discounts");
+}
+
+// ---------------------------------------------------------------- subscribers & messages
+
+export async function deleteSubscriber(formData: FormData) {
+  await requireAdmin();
+  await prisma.subscriber.delete({ where: { id: String(formData.get("id")) } });
+  revalidatePath("/admin/subscribers");
+}
+
+export async function setMessageRead(formData: FormData) {
+  await requireAdmin();
+  await prisma.contactMessage.update({ where: { id: String(formData.get("id")) }, data: { read: formData.get("read") === "1" } });
+  revalidatePath("/admin/messages");
+  revalidatePath("/admin", "layout");
+}
+
+export async function deleteMessage(formData: FormData) {
+  await requireAdmin();
+  await prisma.contactMessage.delete({ where: { id: String(formData.get("id")) } });
+  revalidatePath("/admin/messages");
 }

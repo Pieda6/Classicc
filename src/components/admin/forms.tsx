@@ -2,10 +2,10 @@
 
 import { useActionState } from "react";
 import { saveCategory, saveFreeDelivery, saveZone, updateOrderStatus, type AdminState } from "@/app/admin/actions";
-import { ORDER_STATUSES, PAYMENT_STATUSES, STATUS_LABEL } from "@/lib/constants";
+import { CATEGORY_GROUPS, GROUP_LABEL, ORDER_STATUSES, PAYMENT_STATUSES, STATUS_LABEL } from "@/lib/constants";
 import { FormMessage, SubmitButton } from "@/components/store/form-bits";
 
-type Category = { id: string; name: string; slug: string; description: string; image: string; sortOrder: number };
+type Category = { id: string; name: string; slug: string; description: string; image: string; group: string; sortOrder: number };
 
 export function CategoryForm({ category, onDoneHref }: { category?: Category; onDoneHref?: string }) {
   const [state, action] = useActionState<AdminState, FormData>(saveCategory, undefined);
@@ -16,6 +16,12 @@ export function CategoryForm({ category, onDoneHref }: { category?: Category; on
       <div><label className="label">Name</label><input name="name" defaultValue={category?.name} className="field" required /></div>
       <div><label className="label">Slug <span className="font-normal text-muted">(auto from name if empty)</span></label><input name="slug" defaultValue={category?.slug} className="field" /></div>
       <div><label className="label">Description</label><textarea name="description" defaultValue={category?.description} rows={2} className="field" /></div>
+      <div>
+        <label className="label">Menu group</label>
+        <select name="group" defaultValue={category?.group ?? "CLOTHING"} className="field">
+          {CATEGORY_GROUPS.map((g) => <option key={g} value={g}>{GROUP_LABEL[g]}</option>)}
+        </select>
+      </div>
       <div className="grid grid-cols-[1fr_90px] gap-3">
         <div><label className="label">Image URL</label><input name="image" defaultValue={category?.image} className="field" placeholder="/uploads/… or https://…" /></div>
         <div><label className="label">Order</label><input name="sortOrder" type="number" min={0} defaultValue={category?.sortOrder ?? 0} className="field" /></div>
@@ -56,20 +62,22 @@ export function OrderStatusForm({ id, status, paymentStatus }: { id: string; sta
   );
 }
 
-type Zone = { id: string; name: string; fee: string; eta: string; active: boolean; sortOrder: number };
+type Zone = { id: string; name: string; state: string; fee: string; freeOver: string; eta: string; active: boolean; sortOrder: number };
 
 export function ZoneForm({ zone }: { zone?: Zone }) {
   const [state, action] = useActionState<AdminState, FormData>(saveZone, undefined);
   return (
-    <form action={action} className="grid sm:grid-cols-[1.5fr_0.8fr_1.2fr_70px_auto_auto] gap-2 items-end">
+    <form action={action} className="grid sm:grid-cols-2 xl:grid-cols-[1.4fr_0.9fr_0.7fr_0.9fr_1.1fr_60px_auto_auto] gap-2 items-end">
       {zone && <input type="hidden" name="id" value={zone.id} />}
-      <div><label className="label !text-xs">Location</label><input name="name" defaultValue={zone?.name} className="field !py-2" placeholder="e.g. Ibadan" required /></div>
+      <div><label className="label !text-xs">Shown as</label><input name="name" defaultValue={zone?.name} className="field !py-2" placeholder="e.g. Oyo — Ibadan" required /></div>
+      <div><label className="label !text-xs">State</label><input name="state" defaultValue={zone?.state} className="field !py-2" placeholder="Oyo" /></div>
       <div><label className="label !text-xs">Fee (₦)</label><input name="fee" defaultValue={zone?.fee} inputMode="decimal" className="field !py-2" placeholder="0" required /></div>
+      <div><label className="label !text-xs" title="Empty = store-wide rule · 0 = always free">Free over (₦)</label><input name="freeOver" defaultValue={zone?.freeOver} inputMode="decimal" className="field !py-2" placeholder="Store rule" /></div>
       <div><label className="label !text-xs">Delivery time</label><input name="eta" defaultValue={zone?.eta ?? "2–4 business days"} className="field !py-2" required /></div>
       <div><label className="label !text-xs">Order</label><input name="sortOrder" type="number" min={0} defaultValue={zone?.sortOrder ?? 0} className="field !py-2" /></div>
       <label className="flex items-center gap-2 text-sm h-10"><input type="checkbox" name="active" defaultChecked={zone?.active ?? true} className="accent-ink" /> Active</label>
       <SubmitButton className="!py-2.5" pendingText="…">{zone ? "Save" : "Add"}</SubmitButton>
-      {state && <div className="sm:col-span-6"><FormMessage state={state} /></div>}
+      {state && <div className="sm:col-span-2 xl:col-span-8"><FormMessage state={state} /></div>}
     </form>
   );
 }
@@ -86,7 +94,7 @@ export function FreeDeliveryForm({ threshold }: { threshold: string }) {
         </div>
         <SubmitButton pendingText="Saving…">Save</SubmitButton>
       </div>
-      <p className="text-xs text-muted">Set to 0 to always charge the zone fee.</p>
+      <p className="text-xs text-muted">The default for every state. A state with its own &quot;Free over&quot; amount uses that instead (0 there means always free). Set this to 0 to switch the default off.</p>
     </form>
   );
 }

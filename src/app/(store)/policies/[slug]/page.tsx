@@ -10,10 +10,11 @@ import { cn } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 const POLICIES = {
-  delivery: "Delivery information",
-  returns: "Returns & refunds",
   privacy: "Privacy policy",
+  cookies: "Cookie policy",
   terms: "Terms & conditions",
+  delivery: "Delivery information",
+  returns: "Returns & exchanges",
 } as const;
 type Slug = keyof typeof POLICIES;
 
@@ -43,7 +44,8 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
           {slug === "returns" && <Returns />}
           {slug === "privacy" && <Privacy />}
           {slug === "terms" && <Terms />}
-          <p className="mt-10 text-xs">Last updated: {new Date().getFullYear()}. Questions? Email <a href={`mailto:${site.email}`}>{site.email}</a> or <a href={whatsappLink()}>chat on WhatsApp</a>.</p>
+          {slug === "cookies" && <Cookies />}
+          <p className="mt-10 text-xs">Last updated: 1 December 2026. Questions? Email <a href={`mailto:${site.email}`}>{site.email}</a> or <a href={whatsappLink()}>chat on WhatsApp</a>.</p>
         </article>
       </div>
     </div>
@@ -63,9 +65,10 @@ async function Delivery() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left border-b border-line">
-              <th className="py-3 pr-4 font-semibold">Location</th>
+              <th className="py-3 pr-4 font-semibold">State</th>
               <th className="py-3 pr-4 font-semibold">Estimated time</th>
-              <th className="py-3 font-semibold text-right">Fee</th>
+              <th className="py-3 pr-4 font-semibold text-right">Fee</th>
+              <th className="py-3 font-semibold text-right">Free delivery</th>
             </tr>
           </thead>
           <tbody>
@@ -73,15 +76,18 @@ async function Delivery() {
               <tr key={z.id} className="border-b border-line/60">
                 <td className="py-3 pr-4">{z.name}</td>
                 <td className="py-3 pr-4 text-muted">{z.eta}</td>
-                <td className="py-3 text-right">{z.fee === 0 ? "Free" : formatMoney(z.fee)}</td>
+                <td className="py-3 pr-4 text-right">{z.fee === 0 || z.freeOver === 0 ? "Free" : formatMoney(z.fee)}</td>
+                <td className="py-3 text-right text-muted">
+                  {z.fee === 0 || z.freeOver === 0 ? "Always" : (z.freeOver ?? free) > 0 ? `Over ${formatMoney(z.freeOver ?? free)}` : "—"}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {free > 0 && <p className="mt-4"><strong>Free delivery</strong> on all orders above {formatMoney(free)}.</p>}
+      <p className="mt-4">Choose your state at checkout to see your exact fee and delivery time before you pay. Free delivery is worked out automatically from your order total after any discount.</p>
       <h2>Tracking your order</h2>
-      <p>You&apos;ll receive an email when your order is confirmed and again when it ships. You can follow its status at any time from <Link href="/account">My Account</Link> or via the link in your confirmation email.</p>
+      <p>You&apos;ll receive an email when your order is confirmed and again when it ships. You can follow its status at any time from <Link href="/account">My Account</Link>, or on the <Link href="/track">order tracking page</Link> with your order number and email.</p>
       <h2>Failed deliveries</h2>
       <p>Our courier will call before delivery. If a delivery fails twice, the parcel returns to our studio and we&apos;ll contact you to rearrange; a second delivery fee may apply.</p>
     </>
@@ -117,29 +123,99 @@ function Returns() {
 function Privacy() {
   return (
     <>
-      <p>This policy explains how {site.name} collects, uses and protects your personal information when you use our website, in line with the Nigeria Data Protection Act 2023.</p>
-      <h2>What we collect</h2>
+      <p className="!text-ink !text-base">
+        <strong>The short version: your information stays with {site.name}. We do not sell, rent, trade or share your personal information with anyone — not
+        with advertisers, not with data brokers, not with other brands.</strong>
+      </p>
+      <p>This policy explains what we collect when you use our website, why, and the rights you have over it. It is written to meet the Nigeria Data Protection Act 2023 (NDPA) and the regulations of the Nigeria Data Protection Commission.</p>
+
+      <h2>1. What we collect</h2>
       <ul>
-        <li>Account details: your name, email address, phone number and password (stored securely as a one-way hash).</li>
-        <li>Order details: delivery address, items purchased and order history.</li>
-        <li>Payment information is processed directly by Paystack. We never see or store your full card details.</li>
-        <li>Basic technical data such as browser type, used to keep the site secure and working.</li>
+        <li><strong>Your account:</strong> name, email address, phone number (optional) and password. Passwords are stored as a one-way hash — nobody at {site.name}, including our team, can read them.</li>
+        <li><strong>Your orders:</strong> delivery address, the items you buy, discount codes used and your order history.</li>
+        <li><strong>Messages you send us</strong> through the contact form, email or WhatsApp.</li>
+        <li><strong>Newsletter:</strong> your email address, only if you choose to subscribe.</li>
+        <li><strong>Essential technical data</strong> such as your IP address, used briefly to protect the site against abuse (for example, too many login attempts).</li>
       </ul>
-      <h2>How we use it</h2>
+      <p>We do <strong>not</strong> collect or store your card number, PIN or bank details. We do not use advertising trackers, analytics that follow you across the web, or social media pixels.</p>
+
+      <h2>2. Why we use it</h2>
       <ul>
-        <li>To process and deliver your orders and send order updates.</li>
-        <li>To manage your account and respond to your enquiries.</li>
-        <li>To prevent fraud and keep our services secure.</li>
-        <li>With your consent, to send occasional news about new collections (you can opt out at any time).</li>
+        <li>To create and secure your account.</li>
+        <li>To take payment, prepare, deliver and support your orders.</li>
+        <li>To answer your questions and handle returns.</li>
+        <li>To send newsletters — only if you opted in. Every email has an unsubscribe link.</li>
+        <li>To keep the website safe and working properly.</li>
       </ul>
-      <h2>Sharing</h2>
-      <p>We only share information with service providers who help us run the store — our payment processor (Paystack), delivery partners and email provider — and only as needed to provide the service. We never sell your data.</p>
-      <h2>Cookies</h2>
-      <p>We use essential cookies to keep you logged in. Your cart and wishlist are stored on your own device.</p>
-      <h2>Your rights</h2>
-      <p>You can access, correct or delete your personal data at any time. Update your details from My Account, or contact us to request deletion.</p>
-      <h2>Retention</h2>
-      <p>We keep order records for as long as required for accounting and legal purposes, and account data until you ask us to delete it.</p>
+      <p>We never use your information for profiling, automated decisions about you, or anything you wouldn&apos;t reasonably expect.</p>
+
+      <h2>3. We do not share your information</h2>
+      <p>We do not sell, rent, trade, publish or give away your personal information. It is never shared with third parties for marketing or any other purpose of theirs.</p>
+      <p>The only time any detail leaves {site.name} is the minimum needed to complete something you asked us to do:</p>
+      <ul>
+        <li><strong>Payment</strong> happens on Paystack&apos;s secure page. You give your card or bank details directly to Paystack; we only receive confirmation that you paid.</li>
+        <li><strong>Delivery:</strong> the courier carrying your parcel receives your name, phone number and delivery address — nothing else — so they can reach you.</li>
+        <li><strong>The law:</strong> if a Nigerian court or regulator lawfully requires it, we will disclose only what is legally required.</li>
+      </ul>
+
+      <h2>4. How we protect it</h2>
+      <ul>
+        <li>All traffic to our website is encrypted (HTTPS).</li>
+        <li>Passwords are hashed; sessions are signed and expire.</li>
+        <li>Only authorised {site.name} staff can open the admin area, and only to run your orders.</li>
+        <li>If a breach affecting your data ever occurred, we would notify you and the Nigeria Data Protection Commission as the law requires.</li>
+      </ul>
+
+      <h2>5. How long we keep it</h2>
+      <ul>
+        <li>Account details: until you delete your account.</li>
+        <li>Order records: up to 6 years, as Nigerian tax and accounting rules require.</li>
+        <li>Contact messages: up to 2 years, then deleted.</li>
+        <li>Newsletter: until you unsubscribe.</li>
+      </ul>
+
+      <h2>6. Your rights</h2>
+      <p>Under the NDPA you can, at any time and free of charge:</p>
+      <ul>
+        <li>see the personal information we hold about you;</li>
+        <li>correct it (most of it you can edit yourself in <Link href="/account/profile">My Account</Link>);</li>
+        <li>ask us to delete your account and data;</li>
+        <li>take back your consent to newsletters;</li>
+        <li>receive a copy of your data;</li>
+        <li>complain to the Nigeria Data Protection Commission if you feel we have not handled your data properly.</li>
+      </ul>
+      <p>To use any of these rights, email <a href={`mailto:${site.email}`}>{site.email}</a>. We reply within 7 days and complete requests within 30 days.</p>
+
+      <h2>7. Children</h2>
+      <p>Our store is for adults. We do not knowingly collect information from anyone under 18.</p>
+
+      <h2>8. Changes</h2>
+      <p>If we change this policy we will update the date below and, for significant changes, tell account holders by email before the change takes effect.</p>
+    </>
+  );
+}
+
+function Cookies() {
+  return (
+    <>
+      <p>{site.name} uses as few cookies as possible, and none for advertising or tracking.</p>
+      <h2>What we use</h2>
+      <div className="not-prose overflow-x-auto mt-4">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left border-b border-line"><th className="py-3 pr-4 font-semibold">Name</th><th className="py-3 pr-4 font-semibold">Type</th><th className="py-3 font-semibold">Why</th></tr>
+          </thead>
+          <tbody className="text-muted">
+            <tr className="border-b border-line/60"><td className="py-3 pr-4 text-ink">classicc_session</td><td className="py-3 pr-4">Cookie · 30 days</td><td className="py-3">Keeps you logged in. Essential.</td></tr>
+            <tr className="border-b border-line/60"><td className="py-3 pr-4 text-ink">Bag & wishlist</td><td className="py-3 pr-4">Your device&apos;s storage</td><td className="py-3">Remembers what you added. Never sent to anyone.</td></tr>
+            <tr className="border-b border-line/60"><td className="py-3 pr-4 text-ink">Shop / Admire mode</td><td className="py-3 pr-4">Your device&apos;s storage</td><td className="py-3">Remembers how you like to browse.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>No tracking</h2>
+      <p>We do not use advertising cookies, social media pixels or cross-site analytics. Because we only use what is strictly necessary for the site to work, we don&apos;t need to ask for cookie consent.</p>
+      <h2>Your choice</h2>
+      <p>You can clear cookies and site data from your browser settings at any time. If you block the session cookie you won&apos;t be able to log in.</p>
     </>
   );
 }
@@ -155,7 +231,11 @@ function Terms() {
       <h2>Product information</h2>
       <p>We make every effort to display colours and details accurately, but slight variations may occur depending on your screen.</p>
       <h2>Accounts</h2>
-      <p>You are responsible for keeping your login details confidential. Let us know immediately if you suspect unauthorised use of your account.</p>
+      <p>You need a free account to browse and shop. You must be 18 or older, give accurate details, and keep your password confidential. Let us know immediately if you suspect unauthorised use of your account. We may suspend accounts used for fraud or abuse.</p>
+      <h2>Discount codes</h2>
+      <p>Codes have the conditions shown when they are issued (minimum spend, dates, number of uses). One code per order. Codes have no cash value and cannot be applied after an order is paid.</p>
+      <h2>Delivery</h2>
+      <p>Delivery fees and times depend on your state and are shown before you pay. Times are estimates; see our <Link href="/policies/delivery">delivery information</Link>.</p>
       <h2>Intellectual property</h2>
       <p>All content on this site, including the {site.name} name, logo, images and text, belongs to {site.name} and may not be used without permission.</p>
       <h2>Liability</h2>

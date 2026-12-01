@@ -1,29 +1,32 @@
 # CLASSICCC
 
-Online store for the CLASSICCC clothing brand. The design combines the editorial, monochrome layout of the GAZU desktop template (giant wordmark hero, black category strip, "New Vibes" banner, feature row) with the soft, rounded, app-style UI of the Lumière mobile template (ivory cards, pill category chips, heart buttons, round size selectors, big "Add to cart" button, bottom tab bar on phones).
+Online store for the CLASSICCC clothing brand — a black-and-white, members-only luxury store whose home page tells the brand story as you scroll. The design combines the editorial GAZU template (giant wordmark behind the model, side captions, marquee, "New Vibes") with the 11-18 Lounge template (condensed capitals, spaced typewriter text, quick-buy panel with square swatches and size boxes, social rail).
 
 **Stack:** Next.js 15 (App Router, server actions) · TypeScript · Tailwind CSS 4 · Prisma + PostgreSQL · Vercel Blob (image uploads) · Paystack · Nodemailer.
 
 ## Features
 
+**Entrance**
+- **Members only** (`/welcome`): visitors sign up or log in before browsing, behind a short wordmark animation. Policies, contact and the sign-in pages stay open. The owner can switch this off in Admin → Settings.
+
 **Storefront**
-- **Home**: brand intro, featured/trending products, category links, new season banner, brand story.
-- **Shop** (`/shop`): search, category chips, Men/Women/Kids, size/colour/price/in-stock filters, sorting, pagination.
-- **Product details**: gallery that switches with the selected colour, size picker that shows stock per size, availability, quantity, wishlist, WhatsApp question link.
-- **Cart**: change quantities and remove items. Prices and stock are re-checked against the database when the cart opens.
-- **Checkout**: contact and delivery details, delivery-zone fees, free-delivery threshold, saved addresses, payment through **Paystack**.
-- **My Account**: sign up, log in, reset password by email, manage addresses, edit profile and password, order history with live status.
-- **Contact**: business details, contact form (emailed to the store), social links, WhatsApp support.
-- **Policies**: delivery (fees come from the admin's delivery zones), returns and refunds, privacy, terms.
-- **Wishlist**, saved on the shopper's device.
+- **Home — the scroll story** in 8 chapters: preloader, Arrival (wordmark rises behind the model, quick-buy panel), The Silence (brand story lights up word by word), The Pieces (collection scrolls sideways; photos turn from black-and-white to colour on hover), The Detail (frame opens from a keyhole, tappable points on the shirt), Ghost, The Wardrobe (huge Women/Men/Footwear/Accessories rows with a photo that follows the cursor), Lookbook (scroll-speed marquee, parallax photos) and the Finale. A chapter rail on the right jumps between them.
+- **Everywhere**: custom cursor, header that hides while scrolling down, magnetic buttons, reveal-on-scroll, and a **Shop / Admire** switch — Admire hides prices, bags and buy panels for people who only want to look. Honours "reduce motion" settings.
+- **Menus**: Women, Men, a Collection mega menu (Clothing / Footwear / Accessories with 27 categories), Lookbook and Story.
+- **Shop** (`/shop`): search, department, group, category, sale and trending chips, size/colour/price/in-stock filters, sorting, pagination.
+- **Product**: colour gallery, square size boxes with stock, size guide link, wishlist, delivery details, WhatsApp question link.
+- **Checkout**: searchable list of **all 36 states + FCT** (Lagos split into Mainland and Island), each with its own fee, delivery time and free-delivery rule; "add ₦X more for free delivery" progress; **discount codes**; saved addresses; payment through **Paystack**.
+- **Pages**: Lookbook, FAQ, Size guide, Garment care, Track an order (order number + email), Contact (saved to the admin inbox), Our story, and policies — Privacy (we never sell or share information; NDPA 2023), Cookies, Terms, Delivery, Returns & exchanges.
+- **My Account**: profile, password, addresses, order history with live status. **Newsletter** sign-up in the footer and at sign-up.
 
 **Admin** (`/admin`, admin accounts only)
-- Dashboard: revenue, paid orders, average order value, a 14-day revenue chart, best sellers, low stock, orders waiting to be fulfilled.
-- Products: add, edit and delete products, upload and reorder images, link images to colours, set prices and sale prices, show or hide products, mark products as featured.
-- Variants and stock per size and colour, plus an **Inventory** page for quick stock updates and low/out-of-stock views.
-- Categories: add, edit and delete, with images.
-- Orders: search and filter. Each order shows the customer's delivery details, the Paystack reference and payment status. Admins can update the order status and choose to email the customer. Cancelling a paid order puts its items back into stock.
-- Delivery: set up locations, fees and delivery times, and the free-delivery threshold.
+- Dashboard, Orders, **Products** (add/edit/delete, upload photos, prices, sale prices, sizes, colours, stock, featured, show/hide), Categories (with menu group), Inventory.
+- **Delivery**: fee, delivery time and free-delivery amount for every state.
+- **Discounts**: percent or amount off, minimum order, usage limit, start/end dates.
+- **Customers**: everyone who signed up, their orders and spend; make or remove admins.
+- **Messages** from the contact form, **Newsletter** subscribers (CSV download), and **Settings** (members-only switch, announcement bar, home page headline and the product sold from the hero).
+
+**Giving the brand owner admin access:** add their email to the `ADMIN_EMAILS` environment variable (comma-separated) and redeploy. They become an admin as soon as they sign up or log in with that email. An existing admin can also do it from Admin → Customers.
 
 **Emails**: order confirmation (to the customer, plus an alert to the store), order status updates, password reset, welcome email, and contact-form messages.
 
@@ -35,6 +38,7 @@ Online store for the CLASSICCC clothing brand. The design combines the editorial
 4. **Add environment variables** (**Settings → Environment Variables**). At minimum:
    - `AUTH_SECRET`: a long random string (`openssl rand -base64 32`). **Required**; the app refuses to start without it.
    - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the first admin account, created on the first successful deploy.
+   - `ADMIN_EMAILS` (optional): comma-separated emails that get admin rights when they sign up or log in — e.g. the brand owner.
    - `PAYSTACK_SECRET_KEY` and `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `STORE_NOTIFY_EMAIL`
    - `NEXT_PUBLIC_STORE_EMAIL`, `NEXT_PUBLIC_STORE_PHONE`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_STORE_ADDRESS` and the social links

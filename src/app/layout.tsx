@@ -25,7 +25,11 @@ export const viewport: Viewport = { themeColor: "#f1f1f3" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable}`}>
+    <html lang="en" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Restore Shop / Admire mode before paint so prices don't flash. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("classiccc-mode")==="admire")document.documentElement.dataset.mode="admire"}catch(e){}` }} />
+      </head>
       <body className="font-sans min-h-screen">
         <CartProvider>
           <WishlistProvider>{children}</WishlistProvider>

@@ -19,7 +19,7 @@ export default async function CheckoutPage() {
   return (
     <CheckoutForm
       user={user ? { email: user.email, name: user.name, phone: user.phone } : null}
-      zones={zones.map((z) => ({ id: z.id, name: z.name, fee: z.fee, eta: z.eta }))}
+      zones={zones.map((z) => ({ id: z.id, name: z.name, state: z.state ?? "", fee: z.fee, freeOver: z.freeOver, eta: z.eta }))}
       addresses={addresses.map((a) => ({
         id: a.id,
         label: a.label,

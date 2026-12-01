@@ -52,3 +52,21 @@ test("price parsing rejects malformed input instead of treating it as zero", () 
   assert.equal(toMinor("₦ 3,000"), 300000);
   assert.equal(toMinor("0"), 0);
 });
+
+import { amountToFreeDelivery, discountAmount, zoneDeliveryFee } from "../src/lib/pricing";
+
+test("per-state delivery: own threshold, always-free, or store-wide fallback", () => {
+  const edo = { fee: 600000, freeOver: 25000000 };
+  assert.equal(zoneDeliveryFee(24999999, edo, 15000000), 600000);
+  assert.equal(zoneDeliveryFee(25000000, edo, 15000000), 0);
+  assert.equal(zoneDeliveryFee(100, { fee: 300000, freeOver: 0 }, 15000000), 0);
+  assert.equal(zoneDeliveryFee(15000000, { fee: 300000, freeOver: null }, 15000000), 0);
+  assert.equal(amountToFreeDelivery(19100000, edo, 15000000), 5900000);
+  assert.equal(amountToFreeDelivery(100, { fee: 300000, freeOver: null }, 0), null);
+});
+
+test("discounts: percent rounds, fixed is capped at the subtotal", () => {
+  assert.equal(discountAmount(1000000, { type: "PERCENT", value: 10 }), 100000);
+  assert.equal(discountAmount(500000, { type: "FIXED", value: 900000 }), 500000);
+  assert.equal(discountAmount(500000, { type: "PERCENT", value: 150 }), 500000);
+});

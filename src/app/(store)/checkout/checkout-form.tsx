@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import { Lock, ShieldCheck } from "lucide-react";
+import { useMemo, useRef, useState, useTransition } from "react";
+import { Check, ChevronDown, Lock, Search, ShieldCheck, Tag, X } from "lucide-react";
 import { useCart } from "@/components/store/cart-context";
 import { formatMoney } from "@/lib/money";
-import { deliveryFeeFor } from "@/lib/pricing";
+import { amountToFreeDelivery, zoneDeliveryFee } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-import { placeOrder } from "./actions";
+import { placeOrder, previewDiscount } from "./actions";
 
-type Zone = { id: string; name: string; fee: number; eta: string };
+type Zone = { id: string; name: string; state: string; fee: number; freeOver: number | null; eta: string };
 type Address = { id: string; label: string; fullName: string; phone: string; line1: string; line2: string; city: string; state: string; zoneId: string };
 
 export function CheckoutForm({
@@ -43,15 +43,34 @@ export function CheckoutForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const [codeInput, setCodeInput] = useState("");
+  const [discount, setDiscount] = useState<{ code: string; amount: number; label: string } | null>(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [checkingCode, startCodeCheck] = useTransition();
+
   const zone = zones.find((z) => z.id === form.zoneId);
-  const deliveryFee = zone ? deliveryFeeFor(subtotal, zone.fee, freeThreshold) : 0;
-  const total = subtotal + deliveryFee;
+  const discountValue = discount ? Math.min(discount.amount, subtotal) : 0;
+  const afterDiscount = subtotal - discountValue;
+  const deliveryFee = zone ? zoneDeliveryFee(afterDiscount, zone, freeThreshold) : 0;
+  const toFree = zone ? amountToFreeDelivery(afterDiscount, zone, freeThreshold) : null;
+  const total = afterDiscount + deliveryFee;
+
+  function applyCode() {
+    setCodeError(null);
+    startCodeCheck(async () => {
+      const res = await previewDiscount(codeInput, lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })));
+      if (res.ok) {
+        setDiscount({ code: res.code, amount: res.amount, label: res.label });
+        setCodeInput("");
+      } else setCodeError(res.error);
+    });
+  }
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   function applyAddress(a: Address) {
-    setForm((f) => ({ ...f, fullName: a.fullName, phone: a.phone, line1: a.line1, line2: a.line2, city: a.city, state: a.state, zoneId: a.zoneId || f.zoneId }));
+    setForm((f) => ({ ...f, fullName: a.fullName, phone: a.phone, line1: a.line1, line2: a.line2, city: a.city, state: a.state, zoneId: zones.some((z) => z.id === a.zoneId) ? a.zoneId : f.zoneId }));
   }
 
   function submit(e: React.FormEvent) {
@@ -61,6 +80,7 @@ export function CheckoutForm({
     startTransition(async () => {
       const res = await placeOrder({
         ...form,
+        discountCode: discount?.code ?? "",
         saveAddress: Boolean(user) && saveAddress,
         items: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
       });
@@ -124,40 +144,36 @@ export function CheckoutForm({
                 ))}
               </div>
             )}
-            <div className="mt-5 grid sm:grid-cols-2 gap-4">
-              {field("line1", "Street address", { autoComplete: "address-line1", required: true, className: "sm:col-span-2" })}
-              {field("line2", "Apartment, landmark (optional)", { autoComplete: "address-line2", className: "sm:col-span-2" })}
-              {field("city", "City / Town", { autoComplete: "address-level2", required: true })}
-              {field("state", "State", { autoComplete: "address-level1", required: true })}
+            <div className="mt-5">
+              <label className="label" id="state-label">State</label>
+              <StatePicker
+                zones={zones}
+                value={form.zoneId}
+                amount={afterDiscount}
+                freeThreshold={freeThreshold}
+                error={errors.zoneId || errors.state}
+                onChange={(z) => setForm((f) => ({ ...f, zoneId: z.id, state: z.state || z.name }))}
+              />
+              {zone && (
+                <div className="mt-3 border border-ink/15 bg-bg px-4 py-3 text-[0.82rem] leading-relaxed">
+                  <p>
+                    <strong className="font-medium">{zone.name}</strong> — {deliveryFee === 0 ? "free delivery" : formatMoney(deliveryFee)}, {zone.eta.toLowerCase()}.
+                  </p>
+                  {toFree !== null && toFree > 0 && (
+                    <>
+                      <p className="text-muted">Add <strong className="text-ink font-medium">{formatMoney(toFree)}</strong> more for free delivery to {zone.state || zone.name}.</p>
+                      <div className="mt-2 h-[3px] bg-ink/10"><div className="h-full bg-ink transition-all" style={{ width: `${Math.min(100, (afterDiscount / (afterDiscount + toFree)) * 100)}%` }} /></div>
+                    </>
+                  )}
+                  {toFree === 0 && <p className="text-success">You&apos;ve unlocked free delivery.</p>}
+                </div>
+              )}
             </div>
-
-            <fieldset className="mt-6">
-              <legend className="label mb-3">Delivery location</legend>
-              <div className="grid sm:grid-cols-2 gap-2">
-                {zones.map((z) => {
-                  const fee = deliveryFeeFor(subtotal, z.fee, freeThreshold);
-                  return (
-                    <label
-                      key={z.id}
-                      className={cn(
-                        "flex items-start gap-3 border p-4 cursor-pointer transition-colors",
-                        form.zoneId === z.id ? "border-ink bg-bg" : "border-line hover:border-ink/40",
-                      )}
-                    >
-                      <input type="radio" name="zoneId" value={z.id} checked={form.zoneId === z.id} onChange={set("zoneId")} className="mt-1 accent-ink" />
-                      <span className="flex-1">
-                        <span className="flex justify-between gap-2 text-sm font-medium">
-                          {z.name}
-                          <span>{fee === 0 ? "Free" : formatMoney(fee)}</span>
-                        </span>
-                        <span className="block text-xs text-muted mt-0.5">{z.eta}</span>
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-              {errors.zoneId && <p className="text-xs text-danger mt-2">{errors.zoneId}</p>}
-            </fieldset>
+            <div className="mt-5 grid sm:grid-cols-2 gap-4">
+              {field("city", "City / Town", { autoComplete: "address-level2", required: true })}
+              {field("line1", "Street address", { autoComplete: "address-line1", required: true })}
+              {field("line2", "Apartment, landmark (optional)", { autoComplete: "address-line2", className: "sm:col-span-2" })}
+            </div>
 
             <div className="mt-6">
               <label htmlFor="notes" className="label">Delivery notes (optional)</label>
@@ -207,11 +223,29 @@ export function CheckoutForm({
               </li>
             ))}
           </ul>
-          <dl className="mt-6 pt-6 border-t border-line space-y-3 text-sm">
+          <div className="mt-6 pt-6 border-t border-line">
+            {discount ? (
+              <div className="flex items-center justify-between gap-3 bg-bg px-3 py-2.5 text-sm">
+                <span className="flex items-center gap-2"><Tag size={15} /> <strong className="font-medium">{discount.code}</strong> · {discount.label}</span>
+                <button type="button" onClick={() => setDiscount(null)} aria-label="Remove code" className="hover:opacity-60"><X size={16} /></button>
+              </div>
+            ) : (
+              <div>
+                <label htmlFor="discountCode" className="label">Discount code</label>
+                <div className="flex gap-2">
+                  <input id="discountCode" value={codeInput} onChange={(e) => setCodeInput(e.target.value.toUpperCase())} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }} className="field !py-2.5 uppercase tracking-[0.12em]" placeholder="CODE" />
+                  <button type="button" onClick={applyCode} disabled={!codeInput.trim() || checkingCode} className="btn btn-light !px-4 !py-2.5">{checkingCode ? "…" : "Apply"}</button>
+                </div>
+                {(codeError || errors.discountCode) && <p className="text-xs text-danger mt-1">{codeError || errors.discountCode}</p>}
+              </div>
+            )}
+          </div>
+          <dl className="mt-5 space-y-3 text-sm">
             <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatMoney(subtotal)}</dd></div>
+            {discountValue > 0 && <div className="flex justify-between"><dt className="text-muted">Discount</dt><dd>−{formatMoney(discountValue)}</dd></div>}
             <div className="flex justify-between">
-              <dt className="text-muted">Delivery</dt>
-              <dd>{zone ? (deliveryFee === 0 ? "Free" : formatMoney(deliveryFee)) : "Select location"}</dd>
+              <dt className="text-muted">Delivery{zone ? ` — ${zone.state || zone.name}` : ""}</dt>
+              <dd>{zone ? (deliveryFee === 0 ? "Free" : formatMoney(deliveryFee)) : "Choose your state"}</dd>
             </div>
           </dl>
           <div className="mt-5 pt-5 border-t border-line flex justify-between text-lg font-semibold">
@@ -227,6 +261,99 @@ export function CheckoutForm({
           </p>
         </aside>
       </form>
+    </div>
+  );
+}
+
+/** Searchable list of every state (and Lagos areas / pickup) with its fee and delivery time. */
+function StatePicker({
+  zones,
+  value,
+  amount,
+  freeThreshold,
+  error,
+  onChange,
+}: {
+  zones: Zone[];
+  value: string;
+  amount: number;
+  freeThreshold: number;
+  error?: string;
+  onChange: (z: Zone) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const selected = zones.find((z) => z.id === value);
+  const shown = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return t ? zones.filter((z) => `${z.name} ${z.state}`.toLowerCase().includes(t)) : zones;
+  }, [q, zones]);
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby="state-label"
+        onClick={() => {
+          setOpen((o) => !o);
+          setTimeout(() => inputRef.current?.focus(), 0);
+        }}
+        className={cn("field flex items-center justify-between text-left", open && "!border-ink", error && "!border-danger")}
+      >
+        <span className={selected ? "" : "text-muted"}>{selected ? selected.name : "Choose your state"}</span>
+        <ChevronDown size={18} className={cn("transition-transform", open && "rotate-180")} />
+      </button>
+      {error && <p className="text-xs text-danger mt-1">{error}</p>}
+      {open && (
+        <div className="absolute z-30 left-0 right-0 mt-1 bg-paper border border-ink shadow-[0_24px_50px_-20px_rgba(0,0,0,0.35)]">
+          <div className="flex items-center gap-2 px-3 border-b border-line">
+            <Search size={16} className="text-muted" />
+            <input
+              ref={inputRef}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setOpen(false);
+                if (e.key === "Enter" && shown[0]) {
+                  e.preventDefault();
+                  onChange(shown[0]);
+                  setOpen(false);
+                  setQ("");
+                }
+              }}
+              placeholder="Search 36 states + FCT"
+              className="flex-1 py-3 bg-transparent outline-none text-sm"
+            />
+          </div>
+          <ul role="listbox" aria-labelledby="state-label" className="max-h-72 overflow-y-auto">
+            {shown.length === 0 && <li className="px-4 py-3 text-sm text-muted">No match. Try another spelling.</li>}
+            {shown.map((z) => {
+              const fee = zoneDeliveryFee(amount, z, freeThreshold);
+              return (
+                <li key={z.id} role="option" aria-selected={z.id === value}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange(z);
+                      setOpen(false);
+                      setQ("");
+                    }}
+                    className={cn("w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-bg", z.id === value && "bg-ink text-paper hover:bg-ink")}
+                  >
+                    <span className="flex items-center gap-2">{z.id === value && <Check size={14} />}{z.name}</span>
+                    <span className={cn("text-xs", z.id === value ? "text-paper/70" : "text-muted")}>
+                      {fee === 0 ? "Free" : formatMoney(fee)} · {z.eta}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

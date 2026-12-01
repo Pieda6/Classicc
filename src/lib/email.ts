@@ -74,6 +74,7 @@ type OrderForEmail = {
   phone: string;
   deliveryZone: string;
   subtotal: number;
+  discount?: number;
   deliveryFee: number;
   total: number;
   items: { name: string; size: string; color: string; quantity: number; unitPrice: number }[];
@@ -93,6 +94,7 @@ export async function sendOrderConfirmation(order: OrderForEmail) {
     `<p style="color:#6B6862;margin:0 0 20px">Order <strong style="color:#111">${order.orderNumber}</strong> has been paid and is now being prepared.</p>
      <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">${rows}
        <tr><td style="padding:8px 0;color:#6B6862">Subtotal</td><td align="right">${formatMoney(order.subtotal)}</td></tr>
+       ${order.discount ? `<tr><td style="padding:8px 0;color:#6B6862">Discount</td><td align="right">−${formatMoney(order.discount)}</td></tr>` : ""}
        <tr><td style="padding:8px 0;color:#6B6862">Delivery (${escape(order.deliveryZone)})</td><td align="right">${order.deliveryFee ? formatMoney(order.deliveryFee) : "Free"}</td></tr>
        <tr><td style="padding:8px 0;font-weight:700">Total paid</td><td align="right" style="font-weight:700">${formatMoney(order.total)}</td></tr>
      </table>
@@ -104,6 +106,7 @@ export async function sendOrderConfirmation(order: OrderForEmail) {
     `Thank you for your order ${order.orderNumber}.`,
     ...order.items.map((i) => `- ${i.name} (${i.color}, ${i.size}) x${i.quantity}: ${formatMoney(i.unitPrice * i.quantity)}`),
     `Subtotal: ${formatMoney(order.subtotal)}`,
+    ...(order.discount ? [`Discount: −${formatMoney(order.discount)}`] : []),
     `Delivery: ${order.deliveryFee ? formatMoney(order.deliveryFee) : "Free"}`,
     `Total paid: ${formatMoney(order.total)}`,
     `Delivering to: ${order.fullName}, ${order.line1}, ${order.city}, ${order.state}`,

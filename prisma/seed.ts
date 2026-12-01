@@ -220,14 +220,8 @@ const products: Seed[] = [
   },
 ];
 
-const zones = [
-  { name: "Lagos — Mainland", fee: 3000, eta: "1–2 business days" },
-  { name: "Lagos — Island & Lekki", fee: 3500, eta: "1–2 business days" },
-  { name: "Abuja (FCT)", fee: 5000, eta: "2–3 business days" },
-  { name: "Port Harcourt", fee: 5500, eta: "2–4 business days" },
-  { name: "Other states (Nigeria)", fee: 6500, eta: "3–5 business days" },
-  { name: "Store pickup — Lekki", fee: 0, eta: "Ready in 24 hours" },
-];
+// Delivery options (every state + FCT) and the full category list are created
+// by migration 0003, so they exist on every database before this script runs.
 
 // deterministic pseudo-random stock levels
 function stockFor(i: number) {
@@ -238,6 +232,10 @@ function stockFor(i: number) {
 async function main() {
   const adminEmail = (process.env.ADMIN_EMAIL || "admin@classicc.com").toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || "ChangeMe123!";
+
+  // Anyone listed in ADMIN_EMAILS who already has an account becomes an admin.
+  const listed = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (listed.length) await prisma.user.updateMany({ where: { email: { in: listed } }, data: { role: "ADMIN" } });
 
   // This script runs on every deploy, so it only fills an empty database and
   // never overwrites changes made from the admin dashboard.
@@ -252,13 +250,8 @@ async function main() {
     },
   });
 
-  if ((await prisma.deliveryZone.count()) === 0) {
-    await prisma.deliveryZone.createMany({
-      data: zones.map((z, i) => ({ ...z, fee: z.fee * 100, sortOrder: i })),
-    });
-  }
 
-  if ((await prisma.product.count()) > 0 || (await prisma.category.count()) > 0) {
+  if ((await prisma.product.count()) > 0) {
     console.log("Catalog already exists — skipping product seed.");
     return;
   }
@@ -310,7 +303,7 @@ async function main() {
     });
   }
 
-  console.log(`Seeded ${products.length} products, ${categories.length} categories, ${zones.length} delivery zones.`);
+  console.log(`Seeded ${products.length} products.`);
   console.log(`Admin login: ${adminEmail} / ${process.env.ADMIN_PASSWORD ? "(from ADMIN_PASSWORD)" : adminPassword}`);
 }
 

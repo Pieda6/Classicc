@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ExternalLink, LayoutDashboard, LogOut, Package, ShoppingCart, Tags, Truck } from "lucide-react";
+import { Boxes, ExternalLink, LayoutDashboard, LogOut, Mail, MessageSquare, Package, Percent, Settings, ShoppingCart, Tags, Truck, Users } from "lucide-react";
 import { logout } from "@/app/(store)/account/actions";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,11 @@ const items = [
   { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/inventory", label: "Inventory", icon: Boxes },
   { href: "/admin/delivery", label: "Delivery", icon: Truck },
+  { href: "/admin/discounts", label: "Discounts", icon: Percent },
+  { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/messages", label: "Messages", icon: MessageSquare },
+  { href: "/admin/subscribers", label: "Newsletter", icon: Mail },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 export function AdminNav({ name, email }: { name: string; email: string }) {

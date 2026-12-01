@@ -1,40 +1,58 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { SOCIALS } from "./social-icons";
+import { NewsletterForm } from "./newsletter-form";
+import type { NavCategory } from "./header";
 
 const cols = [
   {
     title: "Shop",
     links: [
-      ["/shop", "Shop all"],
+      ["/shop?sort=new", "New in"],
       ["/shop?gender=WOMEN", "Women"],
       ["/shop?gender=MEN", "Men"],
-      ["/shop?category=accessories", "Accessories"],
+      ["/shop?group=footwear", "Footwear"],
+      ["/shop?group=accessories", "Accessories"],
+      ["/shop?sale=1", "Sale"],
+      ["/lookbook", "Lookbook"],
     ],
   },
   {
     title: "Help",
     links: [
-      ["/policies/delivery", "Delivery information"],
-      ["/policies/returns", "Returns & refunds"],
-      ["/account", "Track your order"],
+      ["/faq", "FAQ"],
+      ["/size-guide", "Size guide"],
+      ["/track", "Track an order"],
+      ["/policies/delivery", "Delivery"],
+      ["/policies/returns", "Returns & exchanges"],
+      ["/care", "Garment care"],
       ["/contact", "Contact us"],
     ],
   },
   {
-    title: "Company",
+    title: "House",
     links: [
       ["/about", "Our story"],
+      ["/account", "My account"],
+      ["/wishlist", "Wishlist"],
       ["/policies/privacy", "Privacy policy"],
+      ["/policies/cookies", "Cookie policy"],
       ["/policies/terms", "Terms & conditions"],
     ],
   },
 ];
 
-export function Footer() {
+export function Footer({ categories = [] }: { categories?: NavCategory[] }) {
   return (
     <footer className="bg-stone mt-24 pb-20 md:pb-0 overflow-hidden">
-      <div className="container-x pt-16 grid gap-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+      <div className="container-x pt-16 pb-12 grid gap-10 md:grid-cols-[1.2fr_1fr] items-end border-b border-ink/15">
+        <div>
+          <p className="eyebrow text-muted">Leave a lasting impression</p>
+          <p className="mt-3 font-display text-5xl md:text-7xl font-semibold leading-[0.9]">Join the silence.</p>
+        </div>
+        <NewsletterForm source="footer" />
+      </div>
+      <div className="container-x pt-14 grid gap-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
           <p className="font-display text-4xl font-semibold tracking-[0.06em]">CLASSICCC</p>
           <p className="mt-4 text-sm text-muted max-w-xs leading-relaxed tracking-[0.06em]">{site.tagline}</p>
@@ -66,7 +84,15 @@ export function Footer() {
           </div>
         ))}
       </div>
-      <div className="container-x mt-14 flex flex-col md:flex-row gap-2 justify-between font-display text-[0.85rem] tracking-[0.12em] uppercase text-muted border-t border-ink/15 pt-6 pb-4">
+      {categories.length > 0 && (
+        <div className="container-x mt-12 flex flex-wrap gap-x-5 gap-y-2 text-[0.78rem] text-muted">
+          <span className="eyebrow text-ink mr-2">Categories</span>
+          {categories.map((c) => (
+            <Link key={c.slug} href={`/shop?category=${c.slug}`} className="hover:text-ink">{c.name}</Link>
+          ))}
+        </div>
+      )}
+      <div className="container-x mt-10 flex flex-col md:flex-row gap-2 justify-between font-display text-[0.85rem] tracking-[0.12em] uppercase text-muted border-t border-ink/15 pt-6 pb-4">
         <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
         <p>Secure payments powered by Paystack</p>
       </div>

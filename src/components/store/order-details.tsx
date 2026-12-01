@@ -19,6 +19,8 @@ type Order = {
   deliveryZone: string;
   deliveryFee: number;
   subtotal: number;
+  discount?: number;
+  discountCode?: string | null;
   total: number;
   notes?: string | null;
   items: { id: string; name: string; size: string; color: string; image: string | null; unitPrice: number; quantity: number }[];
@@ -100,6 +102,7 @@ export function OrderDetails({ order }: { order: Order }) {
         </ul>
         <dl className="mt-4 pt-4 border-t border-line space-y-2 text-sm">
           <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatMoney(order.subtotal)}</dd></div>
+          {order.discount ? <div className="flex justify-between"><dt className="text-muted">Discount{order.discountCode ? ` (${order.discountCode})` : ""}</dt><dd>−{formatMoney(order.discount)}</dd></div> : null}
           <div className="flex justify-between"><dt className="text-muted">Delivery ({order.deliveryZone})</dt><dd>{order.deliveryFee ? formatMoney(order.deliveryFee) : "Free"}</dd></div>
           <div className="flex justify-between text-base font-semibold pt-2"><dt>Total</dt><dd>{formatMoney(order.total)}</dd></div>
         </dl>

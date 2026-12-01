@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, MessageCircle, Minus, Plus } from "lucide-react";
 import { useCart } from "@/components/store/cart-context";
@@ -110,7 +111,7 @@ export function ProductView({ product, freeThreshold }: Props) {
       {/* Details */}
       <div className="lg:pt-2">
         <h1 className="font-display text-5xl md:text-6xl font-semibold leading-[0.92] tracking-[0.02em]">{product.name}</h1>
-        <div className="mt-4 flex items-baseline gap-3">
+        <div className="mt-4 flex items-baseline gap-3" data-commerce>
           <p className="font-display text-3xl font-medium tracking-[0.04em]">{formatMoney(product.price)}</p>
           {product.compareAtPrice && product.compareAtPrice > product.price && (
             <p className="text-sm text-muted line-through">{formatMoney(product.compareAtPrice)}</p>
@@ -142,7 +143,10 @@ export function ProductView({ product, freeThreshold }: Props) {
         </dl>
 
         <div className="mt-7">
-          <p className="eyebrow mb-3">Choose your size</p>
+          <div className="flex items-baseline justify-between max-w-xl mb-3">
+            <p className="eyebrow">Choose your size</p>
+            <Link href="/size-guide" className="text-[0.78rem] underline underline-offset-4 text-muted hover:text-ink">Size guide</Link>
+          </div>
           <SizeBoxes
             sizes={product.sizes}
             value={size}
@@ -155,7 +159,7 @@ export function ProductView({ product, freeThreshold }: Props) {
           />
         </div>
 
-        <div className="mt-7 flex flex-wrap gap-2.5 max-w-xl">
+        <div className="mt-7 flex flex-wrap gap-2.5 max-w-xl" data-commerce>
           <div className="flex items-center border border-ink h-14 bg-paper">
             <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} className="size-12 grid place-items-center hover:bg-bg"><Minus size={16} /></button>
             <span className="w-8 text-center tabular-nums font-display text-xl" aria-live="polite">{qty}</span>

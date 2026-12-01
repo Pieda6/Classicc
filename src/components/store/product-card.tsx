@@ -16,7 +16,7 @@ export function ProductCard({ product, priority }: { product: CardProduct; prior
   const [first, second] = product.images;
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
   return (
-    <Link href={`/product/${product.slug}`} className="group block">
+    <Link href={`/product/${product.slug}`} className="group block" data-cursor="VIEW">
       <div className="relative aspect-[4/5] overflow-hidden bg-stone">
         {first && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -37,10 +37,9 @@ export function ProductCard({ product, priority }: { product: CardProduct; prior
             className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           />
         )}
-        <HeartButton
-          className="absolute top-0 right-0"
-          item={{ slug: product.slug, name: product.name, price: product.price, image: first ?? null }}
-        />
+        <span data-commerce className="absolute top-0 right-0">
+          <HeartButton item={{ slug: product.slug, name: product.name, price: product.price, image: first ?? null }} />
+        </span>
         <div className="absolute top-0 left-0 flex">
           {!product.inStock && <span className="bg-ink text-paper font-display text-[0.8rem] font-semibold tracking-[0.12em] uppercase px-2.5 py-1.5">Sold out</span>}
           {product.inStock && onSale && (
@@ -50,7 +49,7 @@ export function ProductCard({ product, priority }: { product: CardProduct; prior
       </div>
       <div className="mt-3 flex items-start justify-between gap-3">
         <p className="font-display text-[1.15rem] font-semibold tracking-[0.06em] uppercase leading-tight line-clamp-2">{product.name}</p>
-        <div className="text-right shrink-0">
+        <div className="text-right shrink-0" data-commerce>
           <p className="text-[0.85rem] font-medium tabular-nums">{formatMoney(product.price)}</p>
           {onSale && <p className="text-xs text-muted line-through tabular-nums">{formatMoney(product.compareAtPrice!)}</p>}
         </div>

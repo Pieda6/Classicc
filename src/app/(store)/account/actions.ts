@@ -10,6 +10,7 @@ import { createSession, destroySession, hashPassword, requireUser, verifyPasswor
 import { sendPasswordReset, sendWelcome } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { site } from "@/lib/site";
+import { isAdminEmail } from "@/lib/admins";
 
 export type FormState = { error?: string; success?: string; fieldErrors?: Record<string, string> } | undefined;
 
@@ -51,6 +52,11 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   const ok = await verifyPassword(pw, user?.passwordHash ?? (await dummyHash()));
   if (!user || !ok) return { error: "Incorrect email or password." };
 
+  // Promote emails listed in ADMIN_EMAILS (e.g. the brand owner) on their next login.
+  if (user.role !== "ADMIN" && isAdminEmail(user.email)) {
+    await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
+    user.role = "ADMIN";
+  }
   await createSession(user);
   redirect(safeNext(formData.get("next"), user.role === "ADMIN" ? "/admin" : "/account"));
 }
@@ -75,13 +81,17 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
       email: parsed.data.email,
       phone: parsed.data.phone || null,
       passwordHash: await hashPassword(parsed.data.password),
+      role: isAdminEmail(parsed.data.email) ? "ADMIN" : "CUSTOMER",
     },
   });
   // Link earlier guest orders placed with the same email.
   await prisma.order.updateMany({ where: { email: user.email, userId: null }, data: { userId: user.id } });
+  if (formData.get("newsletter") === "on") {
+    await prisma.subscriber.upsert({ where: { email: user.email }, create: { email: user.email, source: "signup" }, update: {} });
+  }
   await sendWelcome(user.email, user.name);
   await createSession(user);
-  redirect(safeNext(formData.get("next"), "/account"));
+  redirect(safeNext(formData.get("next"), user.role === "ADMIN" ? "/admin" : "/"));
 }
 
 export async function logout() {

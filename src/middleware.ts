@@ -16,7 +16,13 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL(`/account/login?next=${encodeURIComponent(pathname)}`, req.url));
   }
 
-  return NextResponse.next();
+  // Let server components know the current path (used by the members-only gate).
+  const headers = new Headers(req.headers);
+  headers.set("x-pathname", pathname + search);
+  return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: ["/admin/:path*", "/account/:path*"] };
+export const config = {
+  // Every page, but not Next internals, API routes, uploads or static files.
+  matcher: ["/((?!_next/|api/|uploads/|favicon|icon|robots.txt|sitemap.xml|.*\\.[a-z0-9]+$).*)"],
+};

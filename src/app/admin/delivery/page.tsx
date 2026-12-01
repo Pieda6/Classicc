@@ -10,18 +10,22 @@ export const metadata = { title: "Delivery" };
 export const dynamic = "force-dynamic";
 
 export default async function Delivery() {
-  const [zones, threshold] = await Promise.all([prisma.deliveryZone.findMany({ orderBy: { sortOrder: "asc" } }), getFreeDeliveryThreshold()]);
+  const [zones, threshold] = await Promise.all([prisma.deliveryZone.findMany({ orderBy: [{ active: "desc" }, { sortOrder: "asc" }] }), getFreeDeliveryThreshold()]);
   return (
     <>
-      <PageHeader title="Delivery" subtitle="Locations customers can choose at checkout, with their fees and delivery times." />
-      <div className="grid xl:grid-cols-[1fr_360px] gap-4 items-start">
-        <Panel title="Delivery locations & charges">
+      <PageHeader title="Delivery" subtitle="Every state customers can choose at checkout — its fee, delivery time and free-delivery rule." />
+      <div className="grid gap-4 items-start">
+        <Panel title={`Delivery by state (${zones.filter((z) => z.active).length} active)`}>
           <div className="space-y-3">
             {zones.map((z) => (
               <div key={z.id} className={`rounded-2xl border border-line p-4 ${z.active ? "" : "opacity-60"}`}>
-                <ZoneForm zone={{ id: z.id, name: z.name, fee: toMajor(z.fee), eta: z.eta, active: z.active, sortOrder: z.sortOrder }} />
+                <ZoneForm zone={{ id: z.id, name: z.name, state: z.state ?? "", fee: toMajor(z.fee), freeOver: z.freeOver === null ? "" : toMajor(z.freeOver), eta: z.eta, active: z.active, sortOrder: z.sortOrder }} />
                 <div className="mt-2 flex justify-between items-center text-xs text-muted">
-                  <span>Currently {z.fee === 0 ? "free" : formatMoney(z.fee)} · {z.active ? "shown at checkout" : "hidden"}</span>
+                  <span>
+                    {z.fee === 0 || z.freeOver === 0 ? "Always free" : formatMoney(z.fee)} ·{" "}
+                    {z.freeOver === null ? (threshold ? `free over ${formatMoney(threshold)} (store rule)` : "no free delivery") : z.freeOver > 0 ? `free over ${formatMoney(z.freeOver)}` : ""}{" "}
+                    · {z.active ? "shown at checkout" : "hidden"}
+                  </span>
                   <form action={deleteZone}>
                     <input type="hidden" name="id" value={z.id} />
                     <ConfirmButton message={`Delete "${z.name}"?`} className="text-danger underline">Delete</ConfirmButton>

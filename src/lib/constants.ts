@@ -6,6 +6,9 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export const GENDERS = ["MEN", "WOMEN", "UNISEX"] as const;
 
+export const CATEGORY_GROUPS = ["CLOTHING", "FOOTWEAR", "ACCESSORIES"] as const;
+export const GROUP_LABEL: Record<string, string> = { CLOTHING: "Clothing", FOOTWEAR: "Footwear", ACCESSORIES: "Accessories" };
+
 export const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "ONE SIZE"];
 
 export function sortSizes(sizes: string[]) {

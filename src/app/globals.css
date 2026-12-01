@@ -189,3 +189,33 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { scrollbar-width: none; }
 }
+
+/* Admire mode: the site becomes a gallery — prices, bags and buy panels step aside. */
+[data-mode="admire"] [data-commerce] { display: none !important; }
+
+/* Shared scroll-story helpers */
+@layer components {
+  .text-outline { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px currentColor; }
+  .bw-img { filter: grayscale(1) contrast(1.05); transition: filter 0.7s ease, transform 0.9s cubic-bezier(.2,.7,.2,1); }
+  .group:hover .bw-img, .bw-img:hover { filter: grayscale(0) contrast(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes wordfill {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes rise {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+@keyframes scrollcue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+/* The home story ends on black — the footer follows without a gap. */
+main:has(#finale) + footer { margin-top: 0; }

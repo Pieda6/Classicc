@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { cardInclude, icontains, toCard } from "@/lib/catalog";
-import { sortSizes } from "@/lib/constants";
+import { GROUP_LABEL, sortSizes } from "@/lib/constants";
 import { toMinor } from "@/lib/money";
 import { ProductCard } from "@/components/store/product-card";
 
@@ -35,6 +35,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const max = one(sp.max);
   const inStock = one(sp.instock) === "1";
   const featured = one(sp.featured) === "1";
+  const sale = one(sp.sale) === "1";
+  const group = one(sp.group).toUpperCase();
   const sort = SORTS[one(sp.sort)] ? one(sp.sort) : "new";
   const page = Math.max(1, Number(one(sp.page)) || 1);
 
@@ -54,6 +56,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     ...(category && { category: { slug: category } }),
     ...(GENDER_LABEL[gender] && { gender: { in: [gender, "UNISEX"] } }),
     ...(featured && { featured: true }),
+    ...(sale && { compareAtPrice: { not: null } }),
+    ...(GROUP_LABEL[group] && { category: { group } }),
   };
   const where: Prisma.ProductWhereInput = {
     ...base,
@@ -81,7 +85,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const allColors = [...new Map(facets.map((f) => [f.color, f.colorHex])).entries()].sort((a, b) => a[0].localeCompare(b[0]));
   const pages = Math.ceil(total / PAGE_SIZE);
   const activeCategory = categories.find((c) => c.slug === category);
-  const title = q ? `Results for “${q}”` : activeCategory?.name ?? (GENDER_LABEL[gender] ? `Shop ${GENDER_LABEL[gender]}` : featured ? "Trending" : "Shop all");
+  const title = q
+    ? `Results for “${q}”`
+    : activeCategory?.name ?? (GENDER_LABEL[gender] ? `Shop ${GENDER_LABEL[gender]}` : sale ? "Sale" : GROUP_LABEL[group] ?? (featured ? "Trending" : "Shop all"));
+  const visibleCategories = GROUP_LABEL[group] ? categories.filter((c) => c.group === group) : categories;
 
   const href = (patch: Record<string, string | null>) => {
     const params = new URLSearchParams();
@@ -100,6 +107,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       {q && <input type="hidden" name="q" value={q} />}
       {category && <input type="hidden" name="category" value={category} />}
       {gender && <input type="hidden" name="gender" value={gender} />}
+      {GROUP_LABEL[group] && <input type="hidden" name="group" value={group.toLowerCase()} />}
+      {sale && <input type="hidden" name="sale" value="1" />}
       <input type="hidden" name="sort" value={sort} />
       <fieldset>
         <legend className="label mb-3">Size</legend>
@@ -172,9 +181,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       </div>
 
       <div className="mt-6 flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
-        <Link href={href({ category: null, featured: null })} className="chip" data-active={!category && !featured}>All</Link>
-        <Link href={href({ category: null, featured: "1" })} className="chip" data-active={featured}>Trending</Link>
-        {categories.map((c) => (
+        <Link href={href({ category: null, featured: null, sale: null })} className="chip" data-active={!category && !featured && !sale}>All</Link>
+        <Link href={href({ category: null, featured: "1", sale: null })} className="chip" data-active={featured}>Trending</Link>
+        <Link href={href({ category: null, featured: null, sale: "1" })} className="chip" data-active={sale}>Sale</Link>
+        {visibleCategories.map((c) => (
           <Link key={c.id} href={href({ category: c.slug, featured: null })} className="chip" data-active={category === c.slug}>
             {c.name}
           </Link>
@@ -206,8 +216,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
           {products.length === 0 ? (
             <div className="card p-12 text-center">
-              <p className="font-display text-2xl font-semibold">Nothing matches — yet.</p>
-              <p className="text-muted mt-2">Try removing a filter or searching for something else.</p>
+              <p className="font-display text-2xl font-semibold">{activeCategory && total === 0 && !q ? "Arriving soon." : "Nothing matches — yet."}</p>
+              <p className="text-muted mt-2">
+                {activeCategory && !q ? `New ${activeCategory.name.toLowerCase()} pieces are on their way. Join the list to see them first.` : "Try removing a filter or searching for something else."}
+              </p>
               <Link href="/shop" className="btn btn-dark mt-6">Clear all filters</Link>
             </div>
           ) : (

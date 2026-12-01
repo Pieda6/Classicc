@@ -13,6 +13,8 @@ export function ContactForm() {
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <Field name="name" label="Name" autoComplete="name" error={fe.name} />
       <Field name="email" label="Email" type="email" autoComplete="email" error={fe.email} />
+      <Field name="phone" label="Phone (optional)" type="tel" autoComplete="tel" error={fe.phone} />
+      <Field name="orderNumber" label="Order number (optional)" error={fe.orderNumber} placeholder="CLS-…" />
       <Field name="subject" label="Subject" error={fe.subject} className="sm:col-span-2" placeholder="Order enquiry, sizing, wholesale…" />
       <div className="sm:col-span-2">
         <label htmlFor="message" className="label">Message</label>

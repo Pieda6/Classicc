@@ -28,6 +28,7 @@ export async function markOrderPaid(reference: string, amountPaid: number, chann
       },
     });
     if (res.count !== 1) return false;
+    if (order.discountCode) await tx.discountCode.updateMany({ where: { code: order.discountCode }, data: { uses: { increment: 1 } } });
     for (const item of order.items) {
       if (!item.variantId) continue;
       const variant = await tx.productVariant.findUnique({ where: { id: item.variantId } });

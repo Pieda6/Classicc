@@ -60,6 +60,7 @@ model Category {
   slug        String    @unique
   description String?
   image       String?
+  group       String    @default("CLOTHING") // CLOTHING | FOOTWEAR | ACCESSORIES
   sortOrder   Int       @default(0)
   createdAt   DateTime  @default(now())
   products    Product[]
@@ -112,13 +113,50 @@ model ProductVariant {
   @@unique([productId, size, color])
 }
 
+// One row per delivery option shown at checkout — normally one per Nigerian
+// state (Lagos is split into Mainland and Island), plus store pickup.
 model DeliveryZone {
   id        String  @id @default(cuid())
   name      String
+  state     String? // the state this option delivers to (fills the address)
   fee       Int // minor units
+  freeOver  Int? // minor units; null = use the store-wide threshold, 0 = always free
   eta       String  @default("2–4 business days")
   active    Boolean @default(true)
   sortOrder Int     @default(0)
+}
+
+model DiscountCode {
+  id          String    @id @default(cuid())
+  code        String    @unique // stored uppercase
+  type        String    @default("PERCENT") // PERCENT | FIXED
+  value       Int // percent (1–100) or minor units
+  minSubtotal Int       @default(0)
+  maxUses     Int?
+  uses        Int       @default(0)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String   @default("site")
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String?
+  subject     String
+  message     String
+  orderNumber String?
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
 }
 
 model Setting {
@@ -142,6 +180,8 @@ model Order {
   deliveryZone      String
   deliveryFee       Int
   subtotal          Int
+  discountCode      String?
+  discount          Int       @default(0)
   total             Int
   notes             String?
   status            String    @default("PENDING") // PENDING | PROCESSING | SHIPPED | DELIVERED | CANCELLED
