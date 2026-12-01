@@ -16,58 +16,6 @@ export function usePrefersReducedMotion() {
   return reduced;
 }
 
-/**
- * A ring that trails the pointer. Over anything with data-cursor="LABEL" it
- * grows into a disc showing that label (VIEW, DRAG, OPEN…). Mouse only.
- */
-export function CustomCursor() {
-  const ring = useRef<HTMLDivElement>(null);
-  const [label, setLabel] = useState<string | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let x = -100, y = -100, cx = -100, cy = -100, raf = 0;
-    const move = (e: PointerEvent) => {
-      x = e.clientX;
-      y = e.clientY;
-      setVisible(true);
-      const t = (e.target as Element | null)?.closest?.("[data-cursor]");
-      setLabel(t ? t.getAttribute("data-cursor") : null);
-    };
-    const leave = () => setVisible(false);
-    const tick = () => {
-      cx += (x - cx) * 0.18;
-      cy += (y - cy) * 0.18;
-      if (ring.current) ring.current.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
-      raf = requestAnimationFrame(tick);
-    };
-    window.addEventListener("pointermove", move, { passive: true });
-    document.documentElement.addEventListener("pointerleave", leave);
-    raf = requestAnimationFrame(tick);
-    return () => {
-      window.removeEventListener("pointermove", move);
-      document.documentElement.removeEventListener("pointerleave", leave);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  return (
-    <div
-      ref={ring}
-      aria-hidden
-      className={cn(
-        "pointer-events-none fixed left-0 top-0 z-[100] hidden md:grid place-items-center rounded-full mix-blend-difference transition-[width,height,background-color,opacity] duration-300 ease-out",
-        visible ? "opacity-100" : "opacity-0",
-        label ? "size-24 bg-white" : "size-8 border border-white bg-transparent",
-      )}
-    >
-      {label && <span className="font-display text-[0.8rem] font-semibold tracking-[0.18em] text-black">{label}</span>}
-    </div>
-  );
-}
-
 /** Fades and lifts its children into place the first time they scroll into view. */
 export function Reveal({
   children,
@@ -117,37 +65,55 @@ export function Reveal({
 }
 
 /**
- * Progress (0 → 1) of an element scrolling through the viewport: 0 when its top
- * reaches the top of the screen, 1 when its bottom reaches the bottom. Used by
- * pinned (sticky) chapters.
+ * Scroll progress (0 → 1) of a section through the viewport, written straight
+ * to a `--p` CSS variable on the element — no React re-render per frame, and
+ * no work at all while the section is off screen. 0 when its top reaches the
+ * top of the screen, 1 when its bottom reaches the bottom. `onProgress` runs
+ * for the few things CSS can't do (text counters, thresholds).
  */
-export function useScrollProgress<T extends HTMLElement>() {
+export function useScrollVar<T extends HTMLElement>(onProgress?: (p: number) => void) {
   const ref = useRef<T>(null);
-  const [p, setP] = useState(0);
+  const cb = useRef(onProgress);
+  cb.current = onProgress;
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
     let raf = 0;
+    let visible = true;
+    let last = -1;
     const update = () => {
       raf = 0;
-      const el = ref.current;
-      if (!el) return;
       const r = el.getBoundingClientRect();
       const span = r.height - window.innerHeight;
       const v = span > 0 ? -r.top / span : r.top < 0 ? 1 : 0;
-      setP(Math.min(1, Math.max(0, v)));
+      const p = Math.min(1, Math.max(0, v));
+      if (Math.abs(p - last) < 0.0005) return;
+      last = p;
+      el.style.setProperty("--p", p.toFixed(4));
+      cb.current?.(p);
     };
     const on = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (visible && !raf) raf = requestAnimationFrame(update);
     };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible) on();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(el);
     update();
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
     return () => {
+      io.disconnect();
       window.removeEventListener("scroll", on);
       window.removeEventListener("resize", on);
       cancelAnimationFrame(raf);
     };
   }, []);
-  return [ref, p] as const;
+  return ref;
 }
 
 /** Moves its child slightly toward the pointer while hovered. */

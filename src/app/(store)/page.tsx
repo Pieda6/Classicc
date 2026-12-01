@@ -137,7 +137,7 @@ export default async function HomePage() {
 
           {/* quick-buy (template 2) */}
           {heroProduct && (
-            <div data-commerce className="order-4 mt-12 mb-10 xl:m-0 xl:absolute xl:right-[6.5rem] xl:bottom-[16%] xl:w-[17.5rem] bg-paper/85 backdrop-blur p-5 border border-ink/10 animate-fade-up [animation-delay:350ms]">
+            <div data-commerce className="order-4 mt-12 mb-10 xl:m-0 xl:absolute xl:right-[6.5rem] xl:bottom-[16%] xl:w-[17.5rem] bg-paper p-5 border border-ink/10 animate-fade-up [animation-delay:350ms]">
               <HeroBuyPanel product={heroProduct} />
             </div>
           )}

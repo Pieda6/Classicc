@@ -157,18 +157,23 @@ export function Header({ user, categories }: { user: HeaderUser; categories: Nav
   // Step out of the way while scrolling down; come back as soon as you scroll up.
   useEffect(() => {
     let last = window.scrollY;
+    let hiddenNow = false;
     const on = () => {
       const y = window.scrollY;
       if (Math.abs(y - last) < 6) return;
-      setHidden(y > 240 && y > last);
+      const next = y > 240 && y > last;
       last = y;
+      if (next !== hiddenNow) {
+        hiddenNow = next;
+        setHidden(next);
+      }
     };
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
 
   return (
-    <header className={cn("sticky top-0 z-40 bg-bg/95 backdrop-blur-sm transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)]", hidden && !menuOpen && !searchOpen && "-translate-y-full")}>
+    <header className={cn("sticky top-0 z-40 bg-bg transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)]", hidden && !menuOpen && !searchOpen && "-translate-y-full")}>
       <div className="container-x">
         <div className="flex items-center h-[4.5rem] md:h-28 gap-6">
           <Link href="/" aria-label="CLASSICCC home" className="font-display text-[1.9rem] md:text-[2.9rem] font-semibold tracking-[0.06em] leading-none">
@@ -207,7 +212,7 @@ export function Header({ user, categories }: { user: HeaderUser; categories: Nav
         </div>
       </div>
 
-      {/* Portalled: the header's backdrop blur would otherwise trap these fixed overlays inside it. */}
+      {/* Portalled: the header slides (a transform), which would otherwise trap these fixed overlays inside it. */}
       {menuOpen && createPortal(<MenuPanel onClose={() => setMenuOpen(false)} user={user} accountHref={accountHref} categories={categories} />, document.body)}
       {searchOpen && createPortal(<SearchOverlay onClose={() => setSearchOpen(false)} />, document.body)}
     </header>

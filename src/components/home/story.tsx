@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { Magnetic, Reveal, useScrollProgress } from "@/components/store/motion";
+import { Magnetic, Reveal, useScrollVar } from "@/components/store/motion";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** Map progress p from [a, b] to [0, 1]. */
@@ -142,6 +142,7 @@ export function HeroWordmark() {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const y = window.scrollY;
+        if (y > 1400) return; // long gone from view
         el.style.transform = `translate3d(0, ${y * -0.25}px, 0) scale(${1 + y * 0.0002})`;
         el.style.opacity = String(clamp(1 - y / 900));
       });
@@ -173,11 +174,10 @@ const MANIFESTO =
   "Born from a vision beyond trends, CLASSICCC blends vintage inspiration with modern luxury — creating pieces that speak without saying too much.";
 
 export function Manifesto() {
-  const [ref, p] = useScrollProgress<HTMLElement>();
+  const ref = useScrollVar<HTMLElement>();
   const words = MANIFESTO.split(" ");
-  const lit = Math.round(seg(p, 0.05, 0.85) * words.length);
   return (
-    <section ref={ref} id="silence" data-tone="dark" className="relative h-[260vh] bg-ink text-paper">
+    <section ref={ref} id="silence" data-tone="dark" className="relative h-[260vh] bg-ink text-paper" style={{ "--n": words.length } as CSSProperties}>
       <div className="sticky top-0 h-svh overflow-hidden flex flex-col justify-center container-x">
         <div className="absolute inset-x-4 md:inset-x-10 xl:inset-x-[4.5rem] top-10 md:top-14 flex justify-between eyebrow text-paper/50">
           <span>02 — The silence</span>
@@ -185,23 +185,23 @@ export function Manifesto() {
         </div>
         <p className="font-display font-medium uppercase leading-[1.02] text-[2.2rem] sm:text-5xl lg:text-[4.2rem] max-w-[18ch] lg:max-w-[24ch]">
           {words.map((w, i) => (
-            <span key={i} className="transition-colors duration-500" style={{ color: i < lit ? "var(--color-paper)" : "#2e2e2e" }}>
+            <span key={i} style={{ "--i": i, opacity: "clamp(0.16, calc((var(--p, 0) - 0.05) / 0.8 * var(--n) - var(--i) + 1), 1)" } as CSSProperties}>
               {w}{" "}
             </span>
           ))}
         </p>
-        <Seal rotation={p * 540} className="absolute right-4 md:right-16 bottom-16 md:bottom-20" />
+        <Seal className="absolute right-4 md:right-16 bottom-16 md:bottom-20" />
         <div className="absolute left-4 md:left-10 xl:left-[4.5rem] bottom-8"><ChapterMark n="02" title="The silence" tone="light" /></div>
       </div>
     </section>
   );
 }
 
-function Seal({ rotation, className }: { rotation: number; className?: string }) {
+function Seal({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 200 200" className={cn("size-28 md:size-40", className)} aria-hidden>
       <defs><path id="seal-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-      <g style={{ transform: `rotate(${rotation}deg)`, transformOrigin: "100px 100px" }}>
+      <g style={{ transform: "rotate(calc(var(--p, 0) * 540deg))", transformOrigin: "100px 100px" }}>
         <text fill="currentColor" style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 17, letterSpacing: 5.2 }}>
           <textPath href="#seal-circle">MOVE IN SILENCE • LEAVE A LASTING IMPRESSION • </textPath>
         </text>
@@ -217,46 +217,40 @@ function Seal({ rotation, className }: { rotation: number; className?: string })
 export type Piece = { slug: string; name: string; price: number; image: string | null; hover: string | null; category: string | null };
 
 export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
-  const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
+  const distance = useRef(0);
   const [height, setHeight] = useState<number | null>(null);
-  const [shift, setShift] = useState(0);
-  const [progress, setProgress] = useState(0);
+
+  // Only the row's transform, the bar and the counter change while scrolling.
+  const sectionRef = useScrollVar<HTMLElement>((p) => {
+    if (!distance.current) return;
+    if (trackRef.current) trackRef.current.style.transform = `translate3d(${-p * distance.current}px,0,0)`;
+    if (barRef.current) barRef.current.style.width = `${Math.max(4, p * 100)}%`;
+    if (countRef.current) countRef.current.textContent = String(Math.min(pieces.length, Math.round(p * (pieces.length - 1)) + 1)).padStart(2, "0");
+  });
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
     const measure = () => {
       const track = trackRef.current;
-      if (!track || !mq.matches) return setHeight(null);
-      const distance = Math.max(0, track.scrollWidth - window.innerWidth);
-      setHeight(window.innerHeight + distance);
-    };
-    let raf = 0;
-    const scroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const s = sectionRef.current, track = trackRef.current;
-        if (!s || !track || !mq.matches) return;
-        const r = s.getBoundingClientRect();
-        const distance = Math.max(0, track.scrollWidth - window.innerWidth);
-        const p = distance ? clamp(-r.top / distance) : 0;
-        setProgress(p);
-        setShift(p * distance);
-      });
+      if (!track || !mq.matches) {
+        distance.current = 0;
+        if (track) track.style.transform = "";
+        return setHeight(null);
+      }
+      distance.current = Math.max(0, track.scrollWidth - window.innerWidth);
+      setHeight(window.innerHeight + distance.current);
     };
     measure();
-    scroll();
     window.addEventListener("resize", measure);
-    window.addEventListener("scroll", scroll, { passive: true });
     mq.addEventListener("change", measure);
     return () => {
       window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", scroll);
       mq.removeEventListener("change", measure);
     };
   }, []);
-
-  const current = Math.min(pieces.length, Math.max(1, Math.round(progress * (pieces.length - 1)) + 1));
 
   return (
     <section ref={sectionRef} id="pieces" data-tone="light" className="relative bg-paper" style={height ? { height } : undefined}>
@@ -264,7 +258,6 @@ export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
         <div
           ref={trackRef}
           className="flex items-start gap-6 md:gap-8 px-4 md:px-10 xl:px-[4.5rem] py-16 md:py-0 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none no-scrollbar will-change-transform"
-          style={height ? { transform: `translate3d(${-shift}px,0,0)` } : undefined}
         >
           <div className="shrink-0 w-[78vw] sm:w-[22rem] md:w-[26rem] snap-start md:pr-6">
             <p className="eyebrow">03 — The pieces</p>
@@ -306,8 +299,8 @@ export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
         {height && (
           <div className="absolute left-0 right-0 bottom-8 px-10 xl:px-[4.5rem] flex items-center gap-6">
             <ChapterMark n="03" title="The pieces" progress={0.375} />
-            <span className="ml-auto font-display text-lg font-semibold tracking-[0.1em] tabular-nums">{String(current).padStart(2, "0")} / {String(pieces.length).padStart(2, "0")}</span>
-            <div className="w-[30vw] h-[2px] bg-ink/15"><div className="h-full bg-ink" style={{ width: `${Math.max(4, progress * 100)}%` }} /></div>
+            <span className="ml-auto font-display text-lg font-semibold tracking-[0.1em] tabular-nums"><span ref={countRef}>01</span> / {String(pieces.length).padStart(2, "0")}</span>
+            <div className="w-[30vw] h-[2px] bg-ink/15"><div ref={barRef} className="h-full bg-ink" style={{ width: "4%" }} /></div>
             <span className="eyebrow text-[0.75rem]">Scroll →</span>
           </div>
         )}
@@ -325,22 +318,25 @@ const HOTSPOTS = [
 ];
 
 export function Detail() {
-  const [ref, p] = useScrollProgress<HTMLElement>();
   const [open, setOpen] = useState("print");
-  const grow = seg(p, 0, 0.55);
-  const inset = (1 - grow) * 32; // % clipped on each side at the start: a keyhole
-  const zoom = 1.35 - grow * 0.25;
-  const showSpots = p > 0.5;
+  const [showSpots, setShowSpots] = useState(false);
+  const shown = useRef(false);
+  const ref = useScrollVar<HTMLElement>((p) => {
+    if (p > 0.5 !== shown.current) {
+      shown.current = p > 0.5;
+      setShowSpots(shown.current);
+    }
+  });
   return (
     <section ref={ref} id="detail" data-tone="dark" className="relative h-[240vh] bg-ink text-paper">
       <div className="sticky top-0 h-svh overflow-hidden">
-        <div className="absolute inset-0 md:inset-y-10 md:left-[38%] md:right-10 xl:right-[4.5rem] bg-stone overflow-hidden" style={{ clipPath: `inset(${inset}% ${inset}% ${inset}% ${inset}%)` }}>
+        <div className="absolute inset-0 md:inset-y-10 md:left-[38%] md:right-10 xl:right-[4.5rem] bg-stone overflow-hidden" style={{ clipPath: "inset(calc((1 - min(var(--p, 0) / 0.55, 1)) * 32%))" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/hero-model.webp"
             alt="Close-up of the Timeless Elegance back print"
             className="absolute left-1/2 top-[-18%] w-[150%] md:w-[120%] max-w-none grayscale contrast-[1.1]"
-            style={{ transform: `translateX(-50%) scale(${zoom})`, transformOrigin: "50% 40%" }}
+            style={{ transform: "translateX(-50%) scale(calc(1.35 - min(var(--p, 0) / 0.55, 1) * 0.25))", transformOrigin: "50% 40%" }}
           />
           {HOTSPOTS.map((h) => (
             <button
@@ -380,15 +376,14 @@ export function Detail() {
 /* ------------------------------------------------------------------ 05 ghost */
 
 export function Ghost() {
-  const [ref, p] = useScrollProgress<HTMLElement>();
-  const breath = seg(p, 0.1, 0.6);
+  const ref = useScrollVar<HTMLElement>();
   return (
     <section ref={ref} id="ghost" data-tone="dark" className="relative h-[200vh] bg-[#050505] text-paper">
       <div className="sticky top-0 h-svh overflow-hidden">
         <p
           aria-hidden
           className="absolute inset-x-0 top-[16%] text-center font-display font-bold leading-[0.8] tracking-[0.06em] text-[33vw] text-outline text-paper/20 select-none"
-          style={{ transform: `translateY(${(0.5 - p) * 120}px)` }}
+          style={{ transform: "translateY(calc((0.5 - var(--p, 0)) * 120px))" }}
         >
           GHOST
         </p>
@@ -398,13 +393,16 @@ export function Ghost() {
           alt=""
           aria-hidden
           className="absolute left-1/2 bottom-0 h-[84%] w-auto max-w-none brightness-0 invert"
-          style={{ opacity: breath * 0.07, transform: `translateX(-50%) translateY(${(1 - breath) * 40}px)` }}
+          style={{
+            opacity: "calc(clamp(0, (var(--p, 0) - 0.1) / 0.5, 1) * 0.07)",
+            transform: "translateX(-50%) translateY(calc((1 - clamp(0, (var(--p, 0) - 0.1) / 0.5, 1)) * 40px))",
+          }}
         />
         <div className="absolute inset-x-0 top-10 md:top-14 container-x eyebrow text-paper/50">05 — At its heart</div>
-        <div className="absolute left-4 md:left-10 xl:left-[4.5rem] bottom-24 max-w-md" style={{ opacity: seg(p, 0.3, 0.5), transform: `translateY(${(1 - seg(p, 0.3, 0.5)) * 30}px)` }}>
+        <div className="absolute left-4 md:left-10 xl:left-[4.5rem] bottom-24 max-w-md" style={{ opacity: "clamp(0, (var(--p, 0) - 0.3) / 0.2, 1)", transform: "translateY(calc((1 - clamp(0, (var(--p, 0) - 0.3) / 0.2, 1)) * 30px))" }}>
           <p className="font-display text-3xl md:text-5xl font-semibold leading-[0.98]">A symbol of quiet presence, individuality and mystery.</p>
         </div>
-        <div className="absolute right-4 md:right-16 bottom-24 max-w-xs text-right" style={{ opacity: seg(p, 0.45, 0.65) }}>
+        <div className="absolute right-4 md:right-16 bottom-24 max-w-xs text-right" style={{ opacity: "clamp(0, (var(--p, 0) - 0.45) / 0.2, 1)" }}>
           <p className="text-[0.88rem] font-light leading-[1.9] tracking-[0.08em] text-paper/70">For those who move differently, stand apart, and let their presence speak.</p>
           <Link href="/about" className="mt-5 inline-block link-underline text-paper">Read the story</Link>
         </div>
@@ -420,7 +418,7 @@ export type Door = { label: string; href: string; count: number; image: string |
 
 export function Wardrobe({ doors }: { doors: Door[] }) {
   const [hover, setHover] = useState<number | null>(null);
-  const [pos, setPos] = useState({ x: -1, y: 0, tilt: 0 });
+  const floater = useRef<HTMLImageElement>(null);
   const last = useRef(0);
   return (
     <section
@@ -428,9 +426,11 @@ export function Wardrobe({ doors }: { doors: Door[] }) {
       data-tone="light"
       className="relative bg-bg py-20 md:py-28 overflow-hidden"
       onPointerMove={(e) => {
+        const el = floater.current;
+        if (!el) return;
         const r = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - r.left;
-        setPos({ x, y: e.clientY - r.top, tilt: clamp((x - last.current) * 0.6, -10, 10) });
+        el.style.transform = `translate3d(${x + 40}px, ${e.clientY - r.top - 160}px, 0) rotate(${clamp((x - last.current) * 0.6, -10, 10)}deg)`;
         last.current = x;
       }}
     >
@@ -458,16 +458,17 @@ export function Wardrobe({ doors }: { doors: Door[] }) {
           </li>
         ))}
       </ul>
-      {hover !== null && pos.x >= 0 && doors[hover]?.image && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={doors[hover].image!}
-          alt=""
-          aria-hidden
-          className="pointer-events-none absolute hidden md:block w-60 aspect-[4/5] object-cover grayscale shadow-[0_40px_60px_-20px_rgba(0,0,0,0.5)] z-10 transition-transform duration-200 ease-out"
-          style={{ left: pos.x + 40, top: pos.y - 160, transform: `rotate(${pos.tilt}deg)` }}
-        />
-      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={floater}
+        src={(hover !== null && doors[hover]?.image) || doors.find((d) => d.image)?.image || ""}
+        alt=""
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute left-0 top-0 hidden md:block w-60 aspect-[4/5] object-cover grayscale shadow-[0_40px_60px_-20px_rgba(0,0,0,0.5)] z-10 transition-opacity duration-200",
+          hover !== null && doors[hover]?.image ? "opacity-100" : "opacity-0",
+        )}
+      />
       <div className="container-x mt-10"><ChapterMark n="06" title="The wardrobe" /></div>
     </section>
   );
@@ -476,13 +477,18 @@ export function Wardrobe({ doors }: { doors: Door[] }) {
 /* ------------------------------------------------------------------ 07 lookbook strip */
 
 export function LookbookStrip({ images }: { images: string[] }) {
-  const [ref, p] = useScrollProgress<HTMLElement>();
+  const ref = useScrollVar<HTMLElement>();
   const speeds = [-50, 50, -30, 70];
   const marquee = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    let onScreen = false;
+    const io = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting));
+    if (marquee.current) io.observe(marquee.current);
     // The band speeds up with scroll velocity and reverses when you scroll back up.
     let x = 0, lastY = window.scrollY, v = 1, raf = 0;
     const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (!onScreen) return;
       const y = window.scrollY;
       const dy = y - lastY;
       lastY = y;
@@ -495,10 +501,12 @@ export function LookbookStrip({ images }: { images: string[] }) {
         if (x > 0) x -= w;
         el.style.transform = `translate3d(${x}px,0,0)`;
       }
-      raf = requestAnimationFrame(tick);
     };
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
   }, []);
   const words = "TIMELESS ELEGANCE ✦ MOVE IN SILENCE ✦ LEAVE A LASTING IMPRESSION ✦ ";
   return (
@@ -525,7 +533,7 @@ export function LookbookStrip({ images }: { images: string[] }) {
             href="/lookbook"
             data-cursor="LOOK"
             className={cn("group relative block overflow-hidden bg-stone", i % 2 ? "aspect-[3/4] md:mt-24" : "aspect-[4/5]")}
-            style={{ transform: `translate3d(0, ${(0.5 - p) * speeds[i]}px, 0)` }}
+            style={{ transform: `translate3d(0, calc((0.5 - var(--p, 0)) * ${speeds[i]}px), 0)` }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={src} alt="" loading="lazy" className={cn("absolute inset-0 size-full bw-img group-hover:scale-[1.03]", src.includes("hero-model") ? "object-contain object-bottom" : "object-cover")} />

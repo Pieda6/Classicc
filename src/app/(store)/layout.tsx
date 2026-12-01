@@ -5,7 +5,6 @@ import { Header } from "@/components/store/header";
 import { Footer } from "@/components/store/footer";
 import { MobileTabBar } from "@/components/store/mobile-tab-bar";
 import { CartDrawer } from "@/components/store/cart-drawer";
-import { CustomCursor } from "@/components/store/motion";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getFreeDeliveryThreshold, getSettings } from "@/lib/settings";
@@ -34,7 +33,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Footer categories={categories} />
       <MobileTabBar />
       <CartDrawer freeThreshold={freeThreshold} />
-      <CustomCursor />
     </>
   );
 }
