@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, ChevronDown, MessageCircle, Minus, Plus } from "lucide-react";
 import { useCart } from "@/components/store/cart-context";
 import { HeartButton } from "@/components/store/heart-button";
+import { ColorSwatches, SizeBoxes } from "@/components/store/variant-pickers";
 import { formatMoney } from "@/lib/money";
 import { whatsappLink } from "@/lib/site";
 import { LOW_STOCK } from "@/lib/constants";
@@ -48,10 +49,10 @@ export function ProductView({ product, freeThreshold }: Props) {
 
   const availability = (() => {
     if (totalStock === 0) return { text: "Sold out", tone: "text-danger" };
-    if (!variant) return { text: "In stock — select a size", tone: "text-success" };
+    if (!variant) return { text: "In stock — choose your size", tone: "text-ink" };
     if (variant.stock === 0) return { text: "This size is sold out in this colour", tone: "text-danger" };
     if (variant.stock <= LOW_STOCK) return { text: `Only ${variant.stock} left`, tone: "text-clay-dark" };
-    return { text: "In stock, ready to ship", tone: "text-success" };
+    return { text: "In stock, ready to ship", tone: "text-ink" };
   })();
 
   function addToCart() {
@@ -78,25 +79,19 @@ export function ProductView({ product, freeThreshold }: Props) {
   }
 
   return (
-    <div className="grid lg:grid-cols-[1.15fr_1fr] gap-4 lg:gap-8 items-start">
-      {/* Gallery — rounded app-style card with thumbnail rail */}
-      <div className="card p-2 md:p-3 grid grid-cols-[1fr_auto] gap-2 md:gap-3 lg:sticky lg:top-28">
-        <div className="relative aspect-[4/5] rounded-[1.4rem] overflow-hidden bg-stone">
-          {image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={image.url} src={image.url} alt={image.alt} className="size-full object-cover animate-fade-up [animation-duration:400ms]" />
-          )}
-          <HeartButton className="absolute top-4 right-4 size-11" item={{ slug: product.slug, name: product.name, price: product.price, image: images[0]?.url ?? null }} />
-        </div>
-        <div className="flex flex-col gap-2 w-16 md:w-20">
+    <div className="grid lg:grid-cols-[1.2fr_1fr] xl:grid-cols-[1.25fr_1fr] gap-6 lg:gap-14 items-start">
+      {/* Gallery — large frame with a square thumbnail rail */}
+      <div className="grid grid-cols-[auto_1fr] gap-3 lg:sticky lg:top-32">
+        <div className="flex flex-col gap-2 w-14 md:w-20">
           {images.map((img, i) => (
             <button
               key={img.url}
               onClick={() => setImageIndex(i)}
               aria-label={`Show image ${i + 1}`}
+              aria-current={i === imageIndex}
               className={cn(
-                "aspect-[4/5] rounded-xl overflow-hidden bg-stone border-2 transition-colors",
-                i === imageIndex ? "border-ink" : "border-transparent opacity-80 hover:opacity-100",
+                "aspect-[4/5] overflow-hidden bg-stone border-b-[4px] transition-colors",
+                i === imageIndex ? "border-ink" : "border-transparent opacity-70 hover:opacity-100",
               )}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,109 +99,93 @@ export function ProductView({ product, freeThreshold }: Props) {
             </button>
           ))}
         </div>
+        <div className="relative aspect-[4/5] overflow-hidden bg-stone">
+          {image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={image.url} src={image.url} alt={image.alt} className="size-full object-cover animate-fade-up [animation-duration:400ms]" />
+          )}
+        </div>
       </div>
 
       {/* Details */}
-      <div className="space-y-3">
-        <div className="card p-6 md:p-8">
-          <div className="flex items-start justify-between gap-4">
-            <h1 className="font-display text-2xl md:text-3xl font-semibold leading-tight max-w-[16ch]">{product.name}</h1>
-            <div className="text-right shrink-0">
-              <p className="text-xl md:text-2xl font-semibold">
-                <span className="text-muted font-normal text-base">Price: </span>
-                {formatMoney(product.price)}
-              </p>
-              {product.compareAtPrice && product.compareAtPrice > product.price && (
-                <p className="text-sm text-muted line-through">{formatMoney(product.compareAtPrice)}</p>
-              )}
-            </div>
-          </div>
-
-          {product.colors.length > 0 && (
-            <div className="mt-7">
-              <p className="label">Colour: <span className="font-normal text-muted">{color}</span></p>
-              <div className="flex gap-2.5">
-                {product.colors.map((c) => (
-                  <button
-                    key={c.name}
-                    onClick={() => {
-                      setColor(c.name);
-                      setImageIndex(0);
-                    }}
-                    aria-label={c.name}
-                    aria-pressed={c.name === color}
-                    className={cn("size-10 rounded-full p-1 border-2 transition-colors", c.name === color ? "border-ink" : "border-transparent")}
-                  >
-                    <span className="block size-full rounded-full border border-black/10" style={{ background: c.hex }} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="mt-6">
-            <p className="label">Select size</p>
-            <div className="flex flex-wrap gap-2">
-              {product.sizes.map((s) => {
-                const out = stockFor(s) === 0;
-                return (
-                  <button
-                    key={s}
-                    onClick={() => {
-                      setSize(s);
-                      setQty(1);
-                      setError(null);
-                    }}
-                    disabled={out}
-                    aria-pressed={size === s}
-                    className={cn(
-                      "min-w-12 h-12 px-3 rounded-full border text-sm transition-all",
-                      size === s ? "bg-ink text-paper border-ink" : "border-line hover:border-ink",
-                      out && "opacity-35 line-through cursor-not-allowed hover:border-line",
-                    )}
-                  >
-                    {s}
-                  </button>
-                );
-              })}
-            </div>
-            <p className={cn("mt-3 text-sm font-medium", availability.tone)}>{availability.text}</p>
-          </div>
-
-          <p className="mt-6 text-muted leading-relaxed">{product.description}</p>
-
-          {product.details.length > 0 && (
-            <ul className="mt-4 space-y-1.5 text-sm">
-              {product.details.map((d) => (
-                <li key={d} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0" /> {d}</li>
-              ))}
-            </ul>
+      <div className="lg:pt-2">
+        <h1 className="font-display text-5xl md:text-6xl font-semibold leading-[0.92] tracking-[0.02em]">{product.name}</h1>
+        <div className="mt-4 flex items-baseline gap-3">
+          <p className="font-display text-3xl font-medium tracking-[0.04em]">{formatMoney(product.price)}</p>
+          {product.compareAtPrice && product.compareAtPrice > product.price && (
+            <p className="text-sm text-muted line-through">{formatMoney(product.compareAtPrice)}</p>
           )}
         </div>
 
-        <div className="flex gap-3">
-          <div className="card flex items-center px-2">
-            <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} className="size-11 grid place-items-center"><Minus size={16} /></button>
-            <span className="w-8 text-center tabular-nums" aria-live="polite">{qty}</span>
+        <p className="mt-6 max-w-[34rem] text-[0.9rem] font-light leading-[1.95] tracking-[0.1em]">{product.description}</p>
+
+        {product.colors.length > 0 && (
+          <div className="mt-9">
+            <p className="eyebrow mb-3">Choose your color</p>
+            <ColorSwatches
+              colors={product.colors}
+              value={color}
+              onChange={(c) => {
+                setColor(c);
+                setImageIndex(0);
+                setError(null);
+              }}
+            />
+          </div>
+        )}
+
+        <dl className="mt-6 py-5 border-y border-ink/25 space-y-2.5 font-display text-[1.1rem] font-semibold tracking-[0.1em] uppercase leading-tight max-w-md">
+          <dt className="sr-only">Style number</dt>
+          <dd>#{product.id.slice(-6).toUpperCase()}</dd>
+          <dt className="sr-only">Availability</dt>
+          <dd className={availability.tone}>{availability.text}</dd>
+        </dl>
+
+        <div className="mt-7">
+          <p className="eyebrow mb-3">Choose your size</p>
+          <SizeBoxes
+            sizes={product.sizes}
+            value={size}
+            isOut={(s) => stockFor(s) === 0}
+            onChange={(s) => {
+              setSize(s);
+              setQty(1);
+              setError(null);
+            }}
+          />
+        </div>
+
+        <div className="mt-7 flex flex-wrap gap-2.5 max-w-xl">
+          <div className="flex items-center border border-ink h-14 bg-paper">
+            <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} className="size-12 grid place-items-center hover:bg-bg"><Minus size={16} /></button>
+            <span className="w-8 text-center tabular-nums font-display text-xl" aria-live="polite">{qty}</span>
             <button
               aria-label="Increase quantity"
               onClick={() => setQty((q) => Math.min(variant?.stock ?? 10, q + 1))}
-              className="size-11 grid place-items-center"
+              className="size-12 grid place-items-center hover:bg-bg"
             >
               <Plus size={16} />
             </button>
           </div>
-          <button
-            onClick={addToCart}
-            disabled={totalStock === 0}
-            className="flex-1 rounded-[1.75rem] bg-butter border border-[#ece6c2] py-6 text-lg font-medium hover:bg-[#f6f0c8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {totalStock === 0 ? "Sold out" : added ? "Added ✓" : "Add to cart"}
+          <button onClick={addToCart} disabled={totalStock === 0} className="btn btn-dark flex-1 h-14 min-w-[14rem]">
+            {totalStock === 0 ? "Sold out" : added ? "Added ✓" : "Add to your shopping bag"}
           </button>
+          <HeartButton
+            className="!size-14 !bg-ink !text-paper hover:!bg-[#2b2c2f]"
+            item={{ slug: product.slug, name: product.name, price: product.price, image: images[0]?.url ?? null }}
+          />
         </div>
-        {error && <p className="text-sm text-danger px-2" role="alert">{error}</p>}
+        {error && <p className="mt-3 text-sm text-danger" role="alert">{error}</p>}
 
-        <div className="card divide-y divide-line">
+        {product.details.length > 0 && (
+          <ul className="mt-9 space-y-2 text-[0.85rem] tracking-[0.06em]">
+            {product.details.map((d) => (
+              <li key={d} className="flex gap-2.5"><Check size={16} strokeWidth={2.4} className="mt-0.5 shrink-0" /> {d}</li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-9 border-t border-ink/25 divide-y divide-ink/25 border-b max-w-xl">
           <Accordion title="Delivery">
             Delivered nationwide in 1–5 business days depending on your location. Delivery fees are calculated at checkout
             {freeThreshold > 0 ? ` — free on orders above ${formatMoney(freeThreshold)}.` : "."}
@@ -214,8 +193,8 @@ export function ProductView({ product, freeThreshold }: Props) {
           <Accordion title="Returns & refunds">
             Unworn items with tags attached can be returned within 7 days of delivery. See our returns policy for details.
           </Accordion>
-          <a href={whatsappLink(`Hi CLASSICCC, I have a question about the ${product.name}`)} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-6 py-5 text-sm font-medium hover:bg-bg/50 rounded-b-[var(--radius-card)]">
-            <MessageCircle size={18} /> Questions? Chat with us on WhatsApp
+          <a href={whatsappLink(`Hi CLASSICCC, I have a question about the ${product.name}`)} target="_blank" rel="noreferrer" className="flex items-center gap-3 py-5 font-display text-[1.1rem] font-semibold tracking-[0.1em] uppercase hover:opacity-60">
+            <MessageCircle size={20} strokeWidth={2} /> Questions? Chat with us on WhatsApp
           </a>
         </div>
       </div>
@@ -225,12 +204,12 @@ export function ProductView({ product, freeThreshold }: Props) {
 
 function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="group px-6 py-5">
-      <summary className="flex items-center justify-between cursor-pointer list-none font-medium text-sm">
+    <details className="group py-5">
+      <summary className="flex items-center justify-between cursor-pointer list-none font-display text-[1.1rem] font-semibold tracking-[0.1em] uppercase">
         {title}
         <ChevronDown size={18} className="transition-transform group-open:rotate-180" />
       </summary>
-      <p className="mt-3 text-sm text-muted leading-relaxed">{children}</p>
+      <p className="mt-3 text-[0.85rem] text-muted leading-[1.85] tracking-[0.04em]">{children}</p>
     </details>
   );
 }

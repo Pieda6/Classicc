@@ -15,14 +15,22 @@ const tabs = [
 export function MobileTabBar() {
   const pathname = usePathname();
   return (
-    <nav className="md:hidden fixed bottom-3 inset-x-3 z-40 rounded-[1.75rem] bg-butter border border-[#ece6c2] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.25)]">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-paper border-t border-ink pb-[env(safe-area-inset-bottom)]">
       <ul className="grid grid-cols-4 h-16">
         {tabs.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (
             <li key={href}>
-              <Link href={href} className={cn("h-full flex flex-col items-center justify-center gap-1 text-[0.66rem]", active ? "text-ink font-semibold" : "text-muted")}>
-                <Icon size={20} strokeWidth={active ? 2 : 1.6} />
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative h-full flex flex-col items-center justify-center gap-1 font-display text-[0.8rem] font-semibold tracking-[0.12em] uppercase",
+                  active ? "text-ink" : "text-muted",
+                )}
+              >
+                {active && <span className="absolute top-0 inset-x-5 h-[4px] bg-ink" />}
+                <Icon size={21} strokeWidth={active ? 2.3 : 1.8} />
                 {label}
               </Link>
             </li>

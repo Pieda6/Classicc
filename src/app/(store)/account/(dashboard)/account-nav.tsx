@@ -14,7 +14,7 @@ export function AccountNav({ isAdmin }: { isAdmin: boolean }) {
   return (
     <nav className="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 lg:sticky lg:top-28">
       {items.map((i) => (
-        <Link key={i.href} href={i.href} className="chip lg:!rounded-2xl lg:!py-3 lg:!px-5" data-active={i.active}>
+        <Link key={i.href} href={i.href} className="chip lg:!py-3 lg:!px-5" data-active={i.active}>
           {i.label}
         </Link>
       ))}

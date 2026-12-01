@@ -107,7 +107,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           {allSizes.map((s) => (
             <label key={s} className="cursor-pointer">
               <input type="checkbox" name="size" value={s} defaultChecked={sizes.includes(s)} className="peer sr-only" />
-              <span className="inline-grid place-items-center min-w-11 h-11 px-2 rounded-full border border-line bg-paper text-xs peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink peer-focus-visible:outline-2">
+              <span className="inline-grid place-items-center min-w-11 h-11 px-2 border border-line bg-paper text-xs peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink peer-focus-visible:outline-2">
                 {s}
               </span>
             </label>
@@ -120,7 +120,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           {allColors.map(([name, hex]) => (
             <label key={name} className="flex items-center gap-2 text-sm cursor-pointer">
               <input type="checkbox" name="color" value={name} defaultChecked={colors.includes(name)} className="accent-ink" />
-              <span className="size-4 rounded-full border border-line" style={{ background: hex }} />
+              <span className="size-4 border border-line" style={{ background: hex }} />
               {name}
             </label>
           ))}
@@ -148,7 +148,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <div className="container-x pt-6 md:pt-10">
       {/* Search + title */}
       <div className="card p-3 md:p-4">
-        <form action="/shop" className="flex items-center gap-3 bg-bg rounded-full px-5 h-14">
+        <form action="/shop" className="flex items-center gap-3 bg-bg px-5 h-14">
           {category && <input type="hidden" name="category" value={category} />}
           {gender && <input type="hidden" name="gender" value={gender} />}
           <Search size={19} strokeWidth={1.7} />
@@ -160,7 +160,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow text-muted">{total} {total === 1 ? "piece" : "pieces"}</p>
-          <h1 className="mt-2 font-display text-4xl md:text-5xl font-semibold">{title}</h1>
+          <h1 className="mt-2 font-display text-5xl md:text-7xl font-semibold leading-none">{title}</h1>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
           {["", "MEN", "WOMEN"].map((g) => (

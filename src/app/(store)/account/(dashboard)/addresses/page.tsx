@@ -22,7 +22,7 @@ export default async function AddressesPage({ searchParams }: { searchParams: Pr
           <div key={a.id} className="card p-6 text-sm">
             <div className="flex items-center justify-between">
               <p className="font-semibold">{a.label}</p>
-              {a.isDefault && <span className="rounded-full bg-ink text-paper text-[0.65rem] px-2.5 py-1 uppercase tracking-wide font-semibold">Default</span>}
+              {a.isDefault && <span className="bg-ink text-paper text-[0.65rem] px-2.5 py-1 uppercase tracking-wide font-semibold">Default</span>}
             </div>
             <p className="mt-3 text-muted leading-relaxed">
               {a.fullName}<br />{a.line1}{a.line2 && <>, {a.line2}</>}<br />{a.city}, {a.state}<br />{a.phone}

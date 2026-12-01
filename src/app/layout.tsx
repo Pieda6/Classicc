@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Figtree } from "next/font/google";
+import { Barlow_Condensed, DM_Mono } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/store/cart-context";
 import { WishlistProvider } from "@/components/store/wishlist-context";
 import { site } from "@/lib/site";
 
-const body = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const display = Archivo({
+const body = DM_Mono({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-body", display: "swap" });
+const display = Barlow_Condensed({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-display-face",
   display: "swap",
-  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: site.name, type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#111110" };
+export const viewport: Viewport = { themeColor: "#f1f1f3" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

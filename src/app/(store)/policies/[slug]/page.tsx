@@ -33,7 +33,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
       <div className="mt-10 grid lg:grid-cols-[230px_1fr] gap-6 items-start">
         <nav className="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 lg:sticky lg:top-28">
           {(Object.keys(POLICIES) as Slug[]).map((s) => (
-            <Link key={s} href={`/policies/${s}`} className={cn("chip lg:!rounded-2xl lg:!py-3 lg:!px-5")} data-active={s === slug}>
+            <Link key={s} href={`/policies/${s}`} className={cn("chip lg:!py-3 lg:!px-5")} data-active={s === slug}>
               {POLICIES[s]}
             </Link>
           ))}

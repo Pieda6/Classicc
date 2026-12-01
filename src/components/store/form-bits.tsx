@@ -33,7 +33,7 @@ export function FormMessage({ state }: { state?: { error?: string; success?: str
   return (
     <p
       role={state.error ? "alert" : "status"}
-      className={cn("rounded-xl px-4 py-3 text-sm", state.error ? "bg-danger/10 text-danger" : "bg-success/10 text-success")}
+      className={cn(" px-4 py-3 text-sm", state.error ? "bg-danger/10 text-danger" : "bg-success/10 text-success")}
     >
       {state.error ?? state.success}
     </p>

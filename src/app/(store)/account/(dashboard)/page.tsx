@@ -20,12 +20,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-4">
-      {reset && <p className="rounded-xl bg-success/10 text-success px-4 py-3 text-sm">Your password has been updated.</p>}
+      {reset && <p className="bg-success/10 text-success px-4 py-3 text-sm">Your password has been updated.</p>}
       <div className="card p-6 md:p-8">
         <h2 className="font-display text-xl font-semibold">Order history</h2>
         {orders.length === 0 ? (
           <div className="py-12 text-center">
-            <div className="mx-auto size-14 rounded-full bg-bg grid place-items-center"><Package size={22} strokeWidth={1.5} /></div>
+            <div className="mx-auto size-14 bg-bg grid place-items-center"><Package size={22} strokeWidth={1.5} /></div>
             <p className="mt-4 font-medium">No orders yet</p>
             <p className="text-sm text-muted mt-1">When you place an order it will appear here.</p>
             <Link href="/shop" className="btn btn-dark mt-6">Start shopping</Link>
@@ -37,7 +37,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 <Link href={`/account/orders/${o.id}`} className="py-5 flex items-center gap-4 group">
                   <div className="flex -space-x-4">
                     {o.items.map((i) => (
-                      <div key={i.id} className="w-12 aspect-[4/5] rounded-lg overflow-hidden bg-stone ring-2 ring-paper">
+                      <div key={i.id} className="w-12 aspect-[4/5] overflow-hidden bg-stone ring-2 ring-paper">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         {i.image && <img src={i.image} alt="" className="size-full object-cover" />}
                       </div>

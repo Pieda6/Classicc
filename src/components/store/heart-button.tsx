@@ -18,8 +18,8 @@ export function HeartButton({ item, className }: { item: WishItem; className?: s
         toggle(item);
       }}
       className={cn(
-        "size-9 rounded-full grid place-items-center transition-all backdrop-blur",
-        active ? "bg-paper text-heart" : "bg-paper/80 text-ink hover:bg-paper",
+        "size-10 grid place-items-center transition-colors",
+        active ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink hover:text-paper",
         className,
       )}
     >

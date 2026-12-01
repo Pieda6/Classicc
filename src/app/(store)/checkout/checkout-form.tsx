@@ -140,7 +140,7 @@ export function CheckoutForm({
                     <label
                       key={z.id}
                       className={cn(
-                        "flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-colors",
+                        "flex items-start gap-3 border p-4 cursor-pointer transition-colors",
                         form.zoneId === z.id ? "border-ink bg-bg" : "border-line hover:border-ink/40",
                       )}
                     >
@@ -173,13 +173,13 @@ export function CheckoutForm({
 
           <section className="card p-6 md:p-8">
             <h2 className="font-display text-xl font-semibold">3. Payment</h2>
-            <div className="mt-5 rounded-2xl border border-line p-5 flex items-start gap-4">
+            <div className="mt-5 border border-line p-5 flex items-start gap-4">
               <ShieldCheck size={26} strokeWidth={1.5} className="shrink-0" />
               <div className="text-sm">
                 <p className="font-medium">Pay securely with Paystack</p>
                 <p className="text-muted mt-1">Card, bank transfer, USSD or mobile money. You&apos;ll be redirected to Paystack to complete payment.</p>
                 {paymentMode === "test" && (
-                  <p className="mt-3 rounded-xl bg-butter px-3 py-2 text-xs">
+                  <p className="mt-3 bg-butter px-3 py-2 text-xs">
                     <strong>Test mode:</strong> Paystack keys aren&apos;t configured, so payment will be simulated (development only).
                   </p>
                 )}
@@ -194,10 +194,10 @@ export function CheckoutForm({
           <ul className="mt-5 space-y-4 max-h-80 overflow-y-auto pr-1">
             {lines.map((l) => (
               <li key={l.variantId} className="flex gap-3">
-                <div className="relative w-16 shrink-0 aspect-[4/5] rounded-xl overflow-hidden bg-stone">
+                <div className="relative w-16 shrink-0 aspect-[4/5] overflow-hidden bg-stone">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {l.image && <img src={l.image} alt="" className="size-full object-cover" />}
-                  <span className="absolute -top-0 -right-0 size-5 rounded-full bg-ink text-paper text-[0.65rem] grid place-items-center">{l.quantity}</span>
+                  <span className="absolute -top-0 -right-0 size-5 bg-ink text-paper text-[0.65rem] grid place-items-center">{l.quantity}</span>
                 </div>
                 <div className="flex-1 min-w-0 text-sm">
                   <p className="font-medium line-clamp-1">{l.name}</p>
@@ -217,7 +217,7 @@ export function CheckoutForm({
           <div className="mt-5 pt-5 border-t border-line flex justify-between text-lg font-semibold">
             <span>Total</span><span>{formatMoney(total)}</span>
           </div>
-          {error && <p className="mt-4 rounded-xl bg-danger/10 text-danger text-sm px-4 py-3" role="alert">{error}</p>}
+          {error && <p className="mt-4 bg-danger/10 text-danger text-sm px-4 py-3" role="alert">{error}</p>}
           <button disabled={pending || !ready || paymentMode === "off"} className="btn btn-dark w-full mt-6 !py-4">
             <Lock size={15} /> {pending ? "Redirecting to Paystack…" : `Pay ${formatMoney(total)}`}
           </button>

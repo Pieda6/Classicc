@@ -79,7 +79,7 @@ export default function AboutPage() {
 
       {/* Sign-off */}
       <section className="container-x mt-20">
-        <div className="rounded-[2.25rem] bg-butter border border-[#ece6c2] px-6 py-16 md:py-24 text-center">
+        <div className="bg-butter px-6 py-16 md:py-24 text-center">
           <p className="font-display text-[2.6rem] leading-none sm:text-5xl md:text-7xl font-extrabold tracking-[0.04em] md:tracking-[0.06em]">CLASSICCC.</p>
           <p className="mt-6 text-lg md:text-2xl">Move in silence. Leave a lasting impression.</p>
           <Link href="/shop" className="btn btn-dark mt-10">Discover the collection</Link>
@@ -99,7 +99,7 @@ export default function AboutPage() {
         <div className="relative card overflow-hidden min-h-[320px] bg-stone">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/about-1.svg" alt="" className="absolute inset-0 size-full object-cover" />
-          <div className="absolute bottom-6 left-6 right-6 rounded-2xl bg-paper/90 backdrop-blur p-5">
+          <div className="absolute bottom-6 left-6 right-6 bg-paper/90 backdrop-blur p-5">
             <p className="font-medium">Visit the studio</p>
             <p className="text-sm text-muted mt-1">Try pieces on, pick up online orders, or just say hello.</p>
             <Link href="/contact" className="link-underline mt-3 inline-block">Get directions</Link>

@@ -26,19 +26,19 @@ export function CartDrawer({ freeThreshold }: { freeThreshold: number }) {
         <div className="card flex-1 flex flex-col overflow-hidden animate-fade-up">
           <div className="flex items-center justify-between p-6 pb-4">
             <h2 className="font-display text-xl font-semibold">Your cart ({count})</h2>
-            <button aria-label="Close cart" onClick={() => setDrawerOpen(false)} className="size-10 rounded-full bg-bg grid place-items-center">
+            <button aria-label="Close cart" onClick={() => setDrawerOpen(false)} className="size-10 bg-bg grid place-items-center">
               <X size={18} />
             </button>
           </div>
           {freeThreshold > 0 && lines.length > 0 && (
-            <div className="mx-6 mb-2 rounded-2xl bg-butter px-4 py-3 text-sm">
+            <div className="mx-6 mb-2 bg-butter px-4 py-3 text-sm">
               {remaining > 0 ? (
                 <>You&apos;re <strong>{formatMoney(remaining)}</strong> away from free delivery.</>
               ) : (
                 <>You&apos;ve unlocked <strong>free delivery</strong>.</>
               )}
-              <div className="mt-2 h-1.5 rounded-full bg-ink/10 overflow-hidden">
-                <div className="h-full bg-ink rounded-full transition-all" style={{ width: `${Math.min(100, (subtotal / freeThreshold) * 100)}%` }} />
+              <div className="mt-2 h-1.5 bg-ink/10 overflow-hidden">
+                <div className="h-full bg-ink transition-all" style={{ width: `${Math.min(100, (subtotal / freeThreshold) * 100)}%` }} />
               </div>
             </div>
           )}
@@ -46,7 +46,7 @@ export function CartDrawer({ freeThreshold }: { freeThreshold: number }) {
             {lines.length === 0 ? (
               <div className="h-full grid place-items-center text-center py-16">
                 <div>
-                  <div className="mx-auto size-16 rounded-full bg-bg grid place-items-center"><ShoppingBag size={24} strokeWidth={1.5} /></div>
+                  <div className="mx-auto size-16 bg-bg grid place-items-center"><ShoppingBag size={24} strokeWidth={1.5} /></div>
                   <p className="mt-4 font-medium">Your cart is empty</p>
                   <p className="text-sm text-muted mt-1">Discover pieces made to last.</p>
                   <Link href="/shop" onClick={() => setDrawerOpen(false)} className="btn btn-dark mt-6">Shop now</Link>
@@ -56,7 +56,7 @@ export function CartDrawer({ freeThreshold }: { freeThreshold: number }) {
               <ul className="divide-y divide-line">
                 {lines.map((l) => (
                   <li key={l.variantId} className="py-4 flex gap-4">
-                    <Link href={`/product/${l.slug}`} onClick={() => setDrawerOpen(false)} className="w-20 shrink-0 aspect-[4/5] rounded-2xl overflow-hidden bg-stone">
+                    <Link href={`/product/${l.slug}`} onClick={() => setDrawerOpen(false)} className="w-20 shrink-0 aspect-[4/5] overflow-hidden bg-stone">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {l.image && <img src={l.image} alt={l.name} className="size-full object-cover" />}
                     </Link>
@@ -94,7 +94,7 @@ export function CartDrawer({ freeThreshold }: { freeThreshold: number }) {
 
 export function QtyStepper({ value, max, onChange }: { value: number; max: number; onChange: (q: number) => void }) {
   return (
-    <div className="inline-flex items-center rounded-full border border-line bg-paper h-9">
+    <div className="inline-flex items-center border border-line bg-paper h-9">
       <button aria-label="Decrease quantity" onClick={() => onChange(value - 1)} className="w-9 h-full grid place-items-center hover:opacity-60">
         <Minus size={14} />
       </button>

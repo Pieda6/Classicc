@@ -17,14 +17,14 @@ export default function CartPage() {
       <p className="text-muted mt-2">{count} {count === 1 ? "item" : "items"}</p>
 
       {notices.length > 0 && (
-        <div className="mt-6 rounded-2xl bg-butter border border-[#ece6c2] p-4 text-sm space-y-1" role="status">
+        <div className="mt-6 bg-butter p-4 text-sm space-y-1" role="status">
           {notices.map((n) => <p key={n}>{n}</p>)}
         </div>
       )}
 
       {lines.length === 0 ? (
         <div className="card mt-8 p-12 text-center">
-          <div className="mx-auto size-16 rounded-full bg-bg grid place-items-center"><ShoppingBag size={24} strokeWidth={1.5} /></div>
+          <div className="mx-auto size-16 bg-bg grid place-items-center"><ShoppingBag size={24} strokeWidth={1.5} /></div>
           <p className="mt-4 font-display text-2xl font-semibold">Your cart is empty</p>
           <p className="text-muted mt-1">Pieces you add will appear here.</p>
           <Link href="/shop" className="btn btn-dark mt-6">Continue shopping</Link>
@@ -34,7 +34,7 @@ export default function CartPage() {
           <ul className="card divide-y divide-line px-4 md:px-6">
             {lines.map((l) => (
               <li key={l.variantId} className="py-5 flex gap-4 md:gap-6">
-                <Link href={`/product/${l.slug}`} className="w-24 md:w-28 shrink-0 aspect-[4/5] rounded-2xl overflow-hidden bg-stone">
+                <Link href={`/product/${l.slug}`} className="w-24 md:w-28 shrink-0 aspect-[4/5] overflow-hidden bg-stone">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {l.image && <img src={l.image} alt={l.name} className="size-full object-cover" />}
                 </Link>
@@ -45,7 +45,7 @@ export default function CartPage() {
                       <p className="text-sm text-muted mt-1">{l.color} · Size {l.size}</p>
                       <p className="text-sm mt-1">{formatMoney(l.unitPrice)}</p>
                     </div>
-                    <button onClick={() => remove(l.variantId)} aria-label={`Remove ${l.name}`} className="size-9 rounded-full bg-bg grid place-items-center shrink-0 hover:bg-line">
+                    <button onClick={() => remove(l.variantId)} aria-label={`Remove ${l.name}`} className="size-9 bg-bg grid place-items-center shrink-0 hover:bg-line">
                       <X size={16} />
                     </button>
                   </div>

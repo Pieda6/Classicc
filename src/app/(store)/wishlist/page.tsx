@@ -13,7 +13,7 @@ export default function WishlistPage() {
       <p className="text-muted mt-2">Saved on this device.</p>
       {items.length === 0 ? (
         <div className="card mt-8 p-12 text-center">
-          <div className="mx-auto size-16 rounded-full bg-bg grid place-items-center"><Heart size={24} strokeWidth={1.5} /></div>
+          <div className="mx-auto size-16 bg-bg grid place-items-center"><Heart size={24} strokeWidth={1.5} /></div>
           <p className="mt-4 font-display text-2xl font-semibold">Nothing saved yet</p>
           <p className="text-muted mt-1">Tap the heart on any piece to save it for later.</p>
           <Link href="/shop" className="btn btn-dark mt-6">Browse the shop</Link>
@@ -23,14 +23,14 @@ export default function WishlistPage() {
           {items.map((i) => (
             <div key={i.slug} className="group relative">
               <Link href={`/product/${i.slug}`} className="block">
-                <div className="aspect-[4/5] rounded-[1.5rem] overflow-hidden bg-stone">
+                <div className="aspect-[4/5] overflow-hidden bg-stone">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {i.image && <img src={i.image} alt={i.name} className="size-full object-cover" />}
                 </div>
                 <p className="mt-3 px-1 text-[0.92rem]">{i.name}</p>
                 <p className="px-1 font-semibold">{formatMoney(i.price)}</p>
               </Link>
-              <button onClick={() => remove(i.slug)} aria-label={`Remove ${i.name}`} className="absolute top-3 right-3 size-9 rounded-full bg-paper grid place-items-center">
+              <button onClick={() => remove(i.slug)} aria-label={`Remove ${i.name}`} className="absolute top-3 right-3 size-9 bg-paper grid place-items-center">
                 <X size={16} />
               </button>
             </div>

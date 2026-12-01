@@ -31,7 +31,7 @@ export function StatusBadge({ status }: { status: string }) {
     PAID: "bg-success/12 text-success",
     DELIVERED: "bg-success/12 text-success",
     SHIPPED: "bg-[#2b5c8a]/12 text-[#2b5c8a]",
-    PROCESSING: "bg-clay/25 text-[#8a4f2a]",
+    PROCESSING: "bg-clay/20 text-clay-dark",
     PENDING: "bg-ink/8 text-muted",
     UNPAID: "bg-ink/8 text-muted",
     FAILED: "bg-danger/12 text-danger",
@@ -39,7 +39,7 @@ export function StatusBadge({ status }: { status: string }) {
     REFUNDED: "bg-ink/8 text-ink",
   };
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-wide", tone[status] ?? "bg-ink/8")}>
+    <span className={cn("inline-flex items-center px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-wide", tone[status] ?? "bg-ink/8")}>
       {STATUS_LABEL[status] ?? status}
     </span>
   );
@@ -55,7 +55,7 @@ export function OrderTimeline({ status, paymentStatus }: { status: string; payme
         const done = i === 0 || i - 1 <= current;
         return (
           <li key={label} className="flex flex-col items-center text-center gap-2">
-            <span className={cn("size-8 rounded-full grid place-items-center border", done ? "bg-ink text-paper border-ink" : "border-line text-muted")}>
+            <span className={cn("size-8 grid place-items-center border", done ? "bg-ink text-paper border-ink" : "border-line text-muted")}>
               {done ? <Check size={15} /> : i + 1}
             </span>
             <span className={cn("text-xs", done ? "font-medium" : "text-muted")}>{label}</span>
@@ -85,7 +85,7 @@ export function OrderDetails({ order }: { order: Order }) {
         <ul className="mt-8 divide-y divide-line">
           {order.items.map((i) => (
             <li key={i.id} className="py-4 flex gap-4">
-              <div className="w-16 shrink-0 aspect-[4/5] rounded-xl overflow-hidden bg-stone">
+              <div className="w-16 shrink-0 aspect-[4/5] overflow-hidden bg-stone">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {i.image && <img src={i.image} alt="" className="size-full object-cover" />}
               </div>

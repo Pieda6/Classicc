@@ -49,8 +49,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const sizes = sortSizes([...new Set(product.variants.map((v) => v.size))]);
 
   return (
-    <div className="container-x pt-4 md:pt-8">
-      <nav className="flex items-center gap-2 text-sm text-muted mb-4 md:mb-6">
+    <div className="container-x pt-2 md:pt-6">
+      <nav className="flex items-center gap-2 font-display text-[1rem] font-medium tracking-[0.12em] uppercase text-muted mb-5 md:mb-8">
         <Link href="/shop" className="inline-flex items-center gap-1 hover:text-ink"><ChevronLeft size={16} /> Shop</Link>
         {product.category && (
           <>
@@ -78,9 +78,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       />
 
       {related.length > 0 && (
-        <section className="mt-20">
-          <h2 className="font-display text-2xl md:text-3xl font-semibold">You may also like</h2>
-          <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-8 md:gap-x-5">
+        <section className="mt-24">
+          <h2 className="font-display text-5xl md:text-6xl font-semibold leading-none">You may also like</h2>
+          <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-10 md:gap-x-6">
             {related.map((p) => (
               <ProductCard key={p.id} product={toCard(p)} />
             ))}
