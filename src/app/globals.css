@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  /* Editorial monochrome — cool grey canvas, pure black type, square edges */
-  --color-bg: #f1f1f3;
+  /* Pure white and black. Greys only for image placeholders and hairlines. */
+  --color-bg: #ffffff;
   --color-paper: #ffffff;
-  --color-butter: #e4e6e9;
-  --color-stone: #d7dadf;
+  --color-butter: #f5f5f5;
+  --color-stone: #f2f2f2;
   --color-ink: #0a0a0a;
-  --color-muted: #5f6066;
-  --color-line: #c9cacf;
-  --color-clay: #7b7259;
-  --color-clay-dark: #5d5642;
+  --color-muted: #6b6b6b;
+  --color-line: #e3e3e3;
+  --color-clay: #0a0a0a;
+  --color-clay-dark: #0a0a0a;
   --color-metal: #474b50;
   --color-heart: #0a0a0a;
   --color-success: #2f6b46;
@@ -126,6 +126,7 @@
   }
   .card {
     background: var(--color-paper);
+    border: 1px solid var(--color-line);
     border-radius: 0;
   }
   .field {

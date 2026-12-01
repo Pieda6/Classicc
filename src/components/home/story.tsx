@@ -183,7 +183,7 @@ export function Manifesto() {
           <span>02 — The silence</span>
           <span>Our story</span>
         </div>
-        <p className="font-display font-medium uppercase leading-[0.98] text-[2.6rem] sm:text-6xl lg:text-[5.6rem] max-w-[17ch] lg:max-w-[22ch]">
+        <p className="font-display font-medium uppercase leading-[1.02] text-[2.2rem] sm:text-5xl lg:text-[4.2rem] max-w-[18ch] lg:max-w-[24ch]">
           {words.map((w, i) => (
             <span key={i} className="transition-colors duration-500" style={{ color: i < lit ? "var(--color-paper)" : "#2e2e2e" }}>
               {w}{" "}
@@ -268,7 +268,7 @@ export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
         >
           <div className="shrink-0 w-[78vw] sm:w-[22rem] md:w-[26rem] snap-start md:pr-6">
             <p className="eyebrow">03 — The pieces</p>
-            <h2 className="mt-4 font-display text-[5.5rem] md:text-[9.5rem] font-semibold leading-[0.8]">New<br />vibes.</h2>
+            <h2 className="mt-4 font-display text-6xl md:text-[6.5rem] font-semibold leading-[0.85]">New<br />vibes.</h2>
             <p className="mt-6 max-w-xs text-[0.88rem] font-light leading-[1.9] tracking-[0.1em]">
               {total} pieces in our quietest palette yet. Keep scrolling — the collection moves sideways. Hover a piece to see its true colour.
             </p>
@@ -300,7 +300,7 @@ export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
           ))}
           <Link href="/shop" className="shrink-0 w-[60vw] sm:w-72 aspect-[4/5] bg-ink text-paper flex flex-col justify-between p-7 snap-start group" data-cursor="OPEN">
             <span className="eyebrow text-paper/60">The full collection</span>
-            <span className="font-display text-6xl font-semibold leading-[0.85]">Shop<br />all →</span>
+            <span className="font-display text-5xl font-semibold leading-[0.9]">Shop<br />all →</span>
           </Link>
         </div>
         {height && (
@@ -360,7 +360,7 @@ export function Detail() {
         <div className="relative z-10 h-full container-x flex flex-col justify-end md:justify-center pb-24 md:pb-0 pointer-events-none">
           <div className="md:max-w-[32%] pointer-events-auto bg-ink/70 md:bg-transparent p-5 md:p-0 -mx-1">
             <p className="eyebrow text-paper/50">04 — The detail</p>
-            <h2 className="mt-4 font-display text-5xl md:text-7xl xl:text-8xl font-semibold leading-[0.86]">Made to be looked at twice.</h2>
+            <h2 className="mt-4 font-display text-4xl md:text-6xl font-semibold leading-[0.9]">Made to be looked at twice.</h2>
             <div className={cn("mt-8 transition-opacity duration-700", showSpots ? "opacity-100" : "opacity-0")}>
               {HOTSPOTS.map((h) => (
                 <button key={h.id} type="button" onClick={() => setOpen(h.id)} className="block w-full text-left border-t border-paper/15 py-3">
@@ -402,7 +402,7 @@ export function Ghost() {
         />
         <div className="absolute inset-x-0 top-10 md:top-14 container-x eyebrow text-paper/50">05 — At its heart</div>
         <div className="absolute left-4 md:left-10 xl:left-[4.5rem] bottom-24 max-w-md" style={{ opacity: seg(p, 0.3, 0.5), transform: `translateY(${(1 - seg(p, 0.3, 0.5)) * 30}px)` }}>
-          <p className="font-display text-4xl md:text-6xl font-semibold leading-[0.95]">A symbol of quiet presence, individuality and mystery.</p>
+          <p className="font-display text-3xl md:text-5xl font-semibold leading-[0.98]">A symbol of quiet presence, individuality and mystery.</p>
         </div>
         <div className="absolute right-4 md:right-16 bottom-24 max-w-xs text-right" style={{ opacity: seg(p, 0.45, 0.65) }}>
           <p className="text-[0.88rem] font-light leading-[1.9] tracking-[0.08em] text-paper/70">For those who move differently, stand apart, and let their presence speak.</p>
@@ -448,7 +448,7 @@ export function Wardrobe({ doors }: { doors: Door[] }) {
               onPointerLeave={() => setHover(null)}
               className="group relative flex items-baseline container-x py-3 md:py-4 transition-colors duration-300 hover:bg-ink hover:text-paper"
             >
-              <span className="font-display font-semibold uppercase leading-[0.86] text-[16vw] md:text-[10vw] xl:text-[9rem] transition-transform duration-500 group-hover:translate-x-4">{d.label}</span>
+              <span className="font-display font-semibold uppercase leading-[0.9] text-[13vw] md:text-[7vw] xl:text-[6.5rem] transition-transform duration-500 group-hover:translate-x-4">{d.label}</span>
               <span className="ml-3 md:ml-6 text-[0.8rem] md:text-sm tabular-nums">({String(d.count).padStart(2, "0")})</span>
               <span className="ml-auto font-display text-base md:text-xl font-semibold tracking-[0.12em] uppercase">
                 <span className="group-hover:hidden">{String(i + 1).padStart(2, "0")}</span>
@@ -504,7 +504,7 @@ export function LookbookStrip({ images }: { images: string[] }) {
   return (
     <section ref={ref} id="lookbook" data-tone="light" className="relative bg-paper pb-24">
       <div className="bg-ink text-paper py-5 md:py-7 overflow-hidden whitespace-nowrap" aria-hidden>
-        <div ref={marquee} className="inline-flex will-change-transform font-display font-semibold text-6xl md:text-[8rem] leading-none">
+        <div ref={marquee} className="inline-flex will-change-transform font-display font-semibold text-5xl md:text-[5.5rem] leading-none">
           <span className="pr-8">{words}</span>
           <span className="pr-8 text-outline">{words}</span>
           <span className="pr-8">{words}</span>
@@ -514,7 +514,7 @@ export function LookbookStrip({ images }: { images: string[] }) {
       <div className="container-x mt-14 flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="eyebrow">07 — Lookbook, Vol. 01</p>
-          <h2 className="mt-3 font-display text-6xl md:text-8xl font-semibold leading-[0.86]">The looks.</h2>
+          <h2 className="mt-3 font-display text-5xl md:text-6xl font-semibold leading-[0.9]">The looks.</h2>
         </div>
         <Magnetic><Link href="/lookbook" className="btn btn-dark" data-cursor="OPEN">Open the lookbook</Link></Magnetic>
       </div>
@@ -546,7 +546,7 @@ export function Finale() {
       <div className="container-x grid md:grid-cols-[1.2fr_1fr] gap-12 items-end">
         <Reveal>
           <p className="eyebrow text-paper/50">08 — Leave a lasting impression</p>
-          <h2 className="mt-5 font-display text-6xl md:text-[8.5rem] font-semibold leading-[0.84]">Move in<br />silence.</h2>
+          <h2 className="mt-5 font-display text-5xl md:text-[6.5rem] font-semibold leading-[0.86]">Move in<br />silence.</h2>
         </Reveal>
         <Reveal delay={120} className="space-y-6">
           <p className="text-[0.9rem] font-light leading-[1.9] tracking-[0.08em] text-paper/70 max-w-md">

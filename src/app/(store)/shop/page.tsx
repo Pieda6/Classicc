@@ -169,7 +169,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow text-muted">{total} {total === 1 ? "piece" : "pieces"}</p>
-          <h1 className="mt-2 font-display text-5xl md:text-7xl font-semibold leading-none">{title}</h1>
+          <h1 className="mt-2 font-display text-4xl md:text-6xl font-semibold leading-none">{title}</h1>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
           {["", "MEN", "WOMEN"].map((g) => (

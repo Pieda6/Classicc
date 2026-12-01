@@ -51,7 +51,7 @@ export function Welcome({ next, initialMode }: { next: string; initialMode: "sig
         />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink via-ink/80 to-transparent" />
         <div className="absolute left-6 md:left-10 bottom-6 md:bottom-10 max-w-sm">
-          <p className="font-display text-4xl md:text-5xl font-semibold leading-[0.9]">Move in silence.</p>
+          <p className="font-display text-3xl md:text-4xl font-semibold leading-[0.95]">Move in silence.</p>
           <p className="mt-3 text-[0.85rem] text-paper/70 tracking-[0.1em] leading-relaxed">Timeless elegance — vintage inspiration, modern luxury. Members see every drop first.</p>
         </div>
       </section>
@@ -60,7 +60,7 @@ export function Welcome({ next, initialMode }: { next: string; initialMode: "sig
       <section className="flex flex-col justify-center px-6 py-12 md:px-16 lg:px-20">
         <div className="w-full max-w-md mx-auto">
           <p className="eyebrow text-muted">Welcome to the house</p>
-          <h1 className="mt-3 font-display text-6xl md:text-7xl font-semibold leading-[0.86]">
+          <h1 className="mt-3 font-display text-5xl md:text-6xl font-semibold leading-[0.9]">
             {mode === "signup" ? <>Join<br />CLASSICCC</> : <>Welcome<br />back</>}
           </h1>
 

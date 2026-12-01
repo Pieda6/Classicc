@@ -44,11 +44,11 @@ const cols = [
 
 export function Footer({ categories = [] }: { categories?: NavCategory[] }) {
   return (
-    <footer className="bg-stone mt-24 pb-20 md:pb-0 overflow-hidden">
+    <footer className="bg-paper border-t border-ink/10 mt-24 pb-20 md:pb-0 overflow-hidden">
       <div className="container-x pt-16 pb-12 grid gap-10 md:grid-cols-[1.2fr_1fr] items-end border-b border-ink/15">
         <div>
           <p className="eyebrow text-muted">Leave a lasting impression</p>
-          <p className="mt-3 font-display text-5xl md:text-7xl font-semibold leading-[0.9]">Join the silence.</p>
+          <p className="mt-3 font-display text-4xl md:text-5xl font-semibold leading-[0.95]">Join the silence.</p>
         </div>
         <NewsletterForm source="footer" />
       </div>

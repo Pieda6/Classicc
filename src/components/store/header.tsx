@@ -184,7 +184,7 @@ export function Header({ user, categories }: { user: HeaderUser; categories: Nav
             <button
               onClick={() => setSearchOpen(true)}
               aria-label="Search"
-              className="flex items-center gap-2 md:bg-paper md:h-10 md:px-2.5 md:pr-3 hover:opacity-70 transition-opacity"
+              className="flex items-center gap-2 2xl:border 2xl:border-line 2xl:h-10 2xl:px-2.5 2xl:pr-3 hover:opacity-70 transition-opacity"
             >
               <Search size={22} strokeWidth={2.4} />
               <span className="hidden 2xl:inline font-display text-[1.25rem] font-medium tracking-[0.1em] leading-none text-ink/80">Search</span>

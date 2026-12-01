@@ -64,11 +64,11 @@ export default function FaqPage() {
         <div className="space-y-14">
           {SECTIONS.map((s, i) => (
             <section key={s.title} id={`s${i}`} className="scroll-mt-36">
-              <h2 className="font-display text-4xl font-semibold border-b-2 border-ink pb-3">{s.title}</h2>
+              <h2 className="font-display text-3xl font-semibold border-b-2 border-ink pb-3">{s.title}</h2>
               <div className="divide-y divide-ink/15">
                 {s.items.map(([q, a]) => (
                   <details key={q} className="group py-5">
-                    <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-display text-[1.3rem] font-semibold tracking-[0.04em] uppercase">
+                    <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-display text-[1.15rem] font-semibold tracking-[0.04em] uppercase">
                       {q}
                       <ChevronDown size={20} className="shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
@@ -79,7 +79,7 @@ export default function FaqPage() {
             </section>
           ))}
           <div className="bg-ink text-paper p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <p className="font-display text-4xl font-semibold leading-none">Still have a question?</p>
+            <p className="font-display text-3xl font-semibold leading-none">Still have a question?</p>
             <div className="flex gap-3">
               <a href={whatsappLink()} target="_blank" rel="noreferrer" className="btn bg-paper text-ink">WhatsApp us</a>
               <Link href="/contact" className="btn border border-paper">Contact</Link>

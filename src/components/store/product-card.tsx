@@ -43,7 +43,7 @@ export function ProductCard({ product, priority }: { product: CardProduct; prior
         <div className="absolute top-0 left-0 flex">
           {!product.inStock && <span className="bg-ink text-paper font-display text-[0.8rem] font-semibold tracking-[0.12em] uppercase px-2.5 py-1.5">Sold out</span>}
           {product.inStock && onSale && (
-            <span className="bg-clay text-paper font-display text-[0.8rem] font-semibold tracking-[0.12em] uppercase px-2.5 py-1.5">Sale</span>
+            <span className="bg-ink text-paper font-display text-[0.8rem] font-semibold tracking-[0.12em] uppercase px-2.5 py-1.5">Sale</span>
           )}
         </div>
       </div>

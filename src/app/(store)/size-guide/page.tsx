@@ -68,7 +68,7 @@ export default function SizeGuidePage() {
         <div className="space-y-14 min-w-0">
           {TABLES.map((t) => (
             <section key={t.title}>
-              <h2 className="font-display text-4xl font-semibold">{t.title}</h2>
+              <h2 className="font-display text-3xl font-semibold">{t.title}</h2>
               <p className="mt-2 text-[0.85rem] text-muted">{t.note}</p>
               <div className="mt-5 overflow-x-auto">
                 <table className="w-full min-w-[520px] text-[0.9rem] border-t-2 border-ink">
@@ -77,8 +77,8 @@ export default function SizeGuidePage() {
                   </thead>
                   <tbody>
                     {t.rows.map((r) => (
-                      <tr key={r[0]} className="border-t border-ink/15 hover:bg-paper transition-colors">
-                        {r.map((c, i) => <td key={i} className={i === 0 ? "py-3 pr-4 font-display text-xl font-semibold" : "py-3 pr-4 tabular-nums"}>{c}</td>)}
+                      <tr key={r[0]} className="border-t border-ink/15 hover:bg-stone transition-colors">
+                        {r.map((c, i) => <td key={i} className={i === 0 ? "py-3 pr-4 font-display text-lg font-semibold" : "py-3 pr-4 tabular-nums"}>{c}</td>)}
                       </tr>
                     ))}
                   </tbody>
@@ -88,7 +88,7 @@ export default function SizeGuidePage() {
           ))}
         </div>
         <aside className="lg:sticky lg:top-36 space-y-4">
-          <div className="bg-paper p-7">
+          <div className="border border-line p-7">
             <h2 className="eyebrow">How to measure</h2>
             <ol className="mt-4 space-y-4 text-[0.85rem] leading-relaxed">
               <li><strong className="font-medium">Chest / bust</strong> — around the fullest part, under the arms, tape level.</li>

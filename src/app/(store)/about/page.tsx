@@ -20,7 +20,7 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="container-x pt-10 md:pt-16">
         <p className="eyebrow text-muted">The story of CLASSICCC</p>
-        <h1 className="mt-4 font-display font-semibold leading-[0.9] tracking-tight text-[clamp(3rem,10vw,9rem)]">
+        <h1 className="mt-4 font-display font-semibold leading-[0.9] tracking-tight text-[clamp(2.6rem,7vw,6rem)]">
           Timeless<br />
           <span className="text-muted">Elegance.</span>
         </h1>
@@ -53,7 +53,7 @@ export default function AboutPage() {
           </p>
           <div className="relative max-w-3xl mx-auto text-center">
             <p className="eyebrow text-paper/50">At its heart</p>
-            <h2 className="mt-6 font-display text-6xl md:text-8xl font-semibold tracking-[0.12em]">GHOST</h2>
+            <h2 className="mt-6 font-display text-5xl md:text-6xl font-semibold tracking-[0.12em]">GHOST</h2>
             <p className="mt-8 text-lg md:text-2xl text-paper/80 leading-relaxed">
               A symbol of quiet presence, individuality, and mystery.
             </p>
@@ -63,7 +63,7 @@ export default function AboutPage() {
 
       {/* Who it's for */}
       <section className="container-x mt-20 md:mt-28">
-        <p className="font-display font-semibold leading-[1.05] tracking-tight text-[clamp(2rem,5.4vw,4.75rem)] max-w-5xl">
+        <p className="font-display font-semibold leading-[1.05] tracking-tight text-[clamp(1.8rem,3.6vw,3.2rem)] max-w-5xl">
           For those who move differently, stand apart, and let their presence speak.
         </p>
         <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -80,7 +80,7 @@ export default function AboutPage() {
       {/* Sign-off */}
       <section className="container-x mt-20">
         <div className="bg-butter px-6 py-16 md:py-24 text-center">
-          <p className="font-display text-[2.6rem] leading-none sm:text-5xl md:text-7xl font-extrabold tracking-[0.04em] md:tracking-[0.06em]">CLASSICCC.</p>
+          <p className="font-display text-4xl leading-none md:text-5xl font-semibold tracking-[0.04em] md:tracking-[0.06em]">CLASSICCC.</p>
           <p className="mt-6 text-lg md:text-2xl">Move in silence. Leave a lasting impression.</p>
           <Link href="/shop" className="btn btn-dark mt-10">Discover the collection</Link>
         </div>

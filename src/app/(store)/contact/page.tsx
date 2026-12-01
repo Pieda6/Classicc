@@ -15,7 +15,7 @@ export default function ContactPage() {
   return (
     <div className="container-x pt-10 md:pt-16">
       <p className="eyebrow text-muted">Contact</p>
-      <h1 className="mt-4 font-display text-5xl md:text-7xl font-semibold tracking-tight">We&apos;re here to help.</h1>
+      <h1 className="mt-4 font-display text-5xl md:text-6xl font-semibold tracking-tight">We&apos;re here to help.</h1>
 
       <div className="mt-10 grid lg:grid-cols-[1fr_1.3fr] gap-4 items-start">
         <div className="space-y-4">

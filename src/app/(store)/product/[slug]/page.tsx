@@ -79,7 +79,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {related.length > 0 && (
         <section className="mt-24">
-          <h2 className="font-display text-5xl md:text-6xl font-semibold leading-none">You may also like</h2>
+          <h2 className="font-display text-3xl md:text-4xl font-semibold leading-none">You may also like</h2>
           <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-10 md:gap-x-6">
             {related.map((p) => (
               <ProductCard key={p.id} product={toCard(p)} />

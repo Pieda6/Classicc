@@ -123,7 +123,7 @@ export default async function HomePage() {
           {/* copy + CTA (template 2) */}
           <div className="order-3 pt-8 xl:pt-0 xl:absolute xl:left-[4.5rem] xl:bottom-[18%] xl:w-[21rem] animate-fade-up [animation-delay:200ms]">
             <p className="eyebrow text-muted">Collection Nº 01</p>
-            <h1 className="mt-2 font-display text-5xl font-semibold leading-[0.9]">{settings.heroHeadline}</h1>
+            <h1 className="mt-2 font-display text-4xl font-semibold leading-[0.92]">{settings.heroHeadline}</h1>
             <p className="mt-4 text-[0.9rem] font-light leading-[1.9] tracking-[0.1em]">{settings.heroCopy}</p>
             <a href="#silence" className="group mt-7 inline-flex items-center gap-4" data-cursor="BEGIN">
               <Magnetic>
@@ -131,7 +131,7 @@ export default async function HomePage() {
                   <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden className="ml-0.5"><path d="M2 1l9 5-9 5z" /></svg>
                 </span>
               </Magnetic>
-              <span className="font-display text-[1.6rem] font-semibold tracking-[0.08em] uppercase leading-none">Enter the story</span>
+              <span className="font-display text-[1.35rem] font-semibold tracking-[0.08em] uppercase leading-none">Enter the story</span>
             </a>
           </div>
 

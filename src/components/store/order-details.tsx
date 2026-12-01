@@ -33,7 +33,7 @@ export function StatusBadge({ status }: { status: string }) {
     PAID: "bg-success/12 text-success",
     DELIVERED: "bg-success/12 text-success",
     SHIPPED: "bg-[#2b5c8a]/12 text-[#2b5c8a]",
-    PROCESSING: "bg-clay/20 text-clay-dark",
+    PROCESSING: "bg-ink/8 text-ink",
     PENDING: "bg-ink/8 text-muted",
     UNPAID: "bg-ink/8 text-muted",
     FAILED: "bg-danger/12 text-danger",

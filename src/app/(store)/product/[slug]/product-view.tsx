@@ -110,9 +110,9 @@ export function ProductView({ product, freeThreshold }: Props) {
 
       {/* Details */}
       <div className="lg:pt-2">
-        <h1 className="font-display text-5xl md:text-6xl font-semibold leading-[0.92] tracking-[0.02em]">{product.name}</h1>
+        <h1 className="font-display text-4xl md:text-5xl font-semibold leading-[0.95] tracking-[0.02em]">{product.name}</h1>
         <div className="mt-4 flex items-baseline gap-3" data-commerce>
-          <p className="font-display text-3xl font-medium tracking-[0.04em]">{formatMoney(product.price)}</p>
+          <p className="font-display text-2xl font-medium tracking-[0.04em]">{formatMoney(product.price)}</p>
           {product.compareAtPrice && product.compareAtPrice > product.price && (
             <p className="text-sm text-muted line-through">{formatMoney(product.compareAtPrice)}</p>
           )}
