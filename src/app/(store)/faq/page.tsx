@@ -68,7 +68,7 @@ export default function FaqPage() {
               <div className="divide-y divide-ink/15">
                 {s.items.map(([q, a]) => (
                   <details key={q} className="group py-5">
-                    <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-display text-[1.15rem] font-semibold tracking-[0.04em] uppercase">
+                    <summary className="flex items-center justify-between gap-4 cursor-pointer list-none text-[0.74rem] font-semibold tracking-[0.16em] uppercase">
                       {q}
                       <ChevronDown size={20} className="shrink-0 transition-transform group-open:rotate-180" />
                     </summary>

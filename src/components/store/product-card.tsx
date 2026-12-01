@@ -41,16 +41,16 @@ export function ProductCard({ product, priority }: { product: CardProduct; prior
           <HeartButton item={{ slug: product.slug, name: product.name, price: product.price, image: first ?? null }} />
         </span>
         <div className="absolute top-0 left-0 flex">
-          {!product.inStock && <span className="bg-ink text-paper font-display text-[0.8rem] font-semibold tracking-[0.12em] uppercase px-2.5 py-1.5">Sold out</span>}
+          {!product.inStock && <span className="bg-ink text-paper text-[0.68rem] font-semibold tracking-[0.14em] uppercase px-2.5 py-1.5">Sold out</span>}
           {product.inStock && onSale && (
-            <span className="bg-ink text-paper font-display text-[0.8rem] font-semibold tracking-[0.12em] uppercase px-2.5 py-1.5">Sale</span>
+            <span className="bg-clay text-paper text-[0.68rem] font-semibold tracking-[0.14em] uppercase px-2.5 py-1.5">Sale</span>
           )}
         </div>
       </div>
       <div className="mt-3 flex items-start justify-between gap-3">
-        <p className="font-display text-[1.15rem] font-semibold tracking-[0.06em] uppercase leading-tight line-clamp-2">{product.name}</p>
+        <p className="text-[0.92rem] font-medium leading-snug line-clamp-2">{product.name}</p>
         <div className="text-right shrink-0" data-commerce>
-          <p className="text-[0.85rem] font-medium tabular-nums">{formatMoney(product.price)}</p>
+          <p className={`text-[0.9rem] font-semibold tabular-nums ${onSale ? "text-clay-dark" : ""}`}>{formatMoney(product.price)}</p>
           {onSale && <p className="text-xs text-muted line-through tabular-nums">{formatMoney(product.compareAtPrice!)}</p>}
         </div>
       </div>

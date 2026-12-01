@@ -1,4 +1,3 @@
-import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { PageHeader, Panel } from "@/components/admin/ui";
 import { SettingsForm } from "@/components/admin/more-forms";
@@ -7,15 +6,12 @@ export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const [settings, products] = await Promise.all([
-    getSettings(["requireAccount", "announcement", "heroProductSlug", "heroHeadline", "heroCopy"]),
-    prisma.product.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { slug: true, name: true } }),
-  ]);
+  const settings = await getSettings(["requireAccount", "announcement", "heroProductSlug", "heroHeadline", "heroCopy"]);
   return (
     <>
-      <PageHeader title="Settings" subtitle="Who can enter the store, the announcement bar and the home page." />
+      <PageHeader title="Settings" subtitle="Who can enter the store and the announcement bar." />
       <div className="grid xl:grid-cols-[1fr_380px] gap-4 items-start">
-        <Panel><SettingsForm settings={settings} products={products} /></Panel>
+        <Panel><SettingsForm settings={settings} /></Panel>
         <Panel title="Where other things live">
           <ul className="text-sm space-y-3 text-muted">
             <li><strong className="text-ink font-medium">Delivery fees & free delivery</strong> — Admin → Delivery.</li>

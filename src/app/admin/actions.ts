@@ -308,9 +308,6 @@ export async function saveSettings(_: AdminState, formData: FormData): Promise<A
   const values: Partial<Record<SettingKey, string>> = {
     requireAccount: formData.get("requireAccount") === "on" ? "1" : "0",
     announcement: text("announcement", 160),
-    heroProductSlug: text("heroProductSlug", 120),
-    heroHeadline: text("heroHeadline", 60) || "Timeless Elegance",
-    heroCopy: text("heroCopy", 300),
   };
   for (const [k, v] of Object.entries(values)) await setSetting(k as SettingKey, v!);
   refreshStore();

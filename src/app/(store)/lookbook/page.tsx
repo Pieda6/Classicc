@@ -26,7 +26,7 @@ export default async function LookbookPage() {
       <section className="container-x mt-16 grid md:grid-cols-[1.1fr_1fr] gap-8 items-end">
         <Reveal className="relative bg-stone aspect-[4/5] overflow-hidden group" >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/hero-model.webp" alt="The Timeless Elegance shirt, back view" className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[95%] w-auto max-w-none bw-img group-hover:scale-[1.02]" data-cursor="LOOK" />
+          <img src="/brand/hero-model.webp" alt="The Timeless Elegance shirt, back view" className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[95%] w-auto max-w-none bw-img group-hover:scale-[1.02]" />
           <span className="absolute left-5 top-5 eyebrow bg-paper px-3 py-1.5">Look 00</span>
         </Reveal>
         <Reveal delay={120}>
@@ -58,7 +58,7 @@ export default async function LookbookPage() {
               {look.map((p) => (
                 <li key={p.id} className="border-b border-ink/15">
                   <Link href={`/product/${p.slug}`} className="flex justify-between gap-4 py-4 group">
-                    <span className="font-display text-lg font-semibold tracking-[0.04em] uppercase group-hover:underline underline-offset-4">{p.name}</span>
+                    <span className="text-[0.8rem] font-semibold tracking-[0.14em] uppercase group-hover:underline underline-offset-4">{p.name}</span>
                     <span className="text-sm tabular-nums" data-commerce>{formatMoney(p.price)}</span>
                   </Link>
                 </li>

@@ -50,7 +50,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="container-x pt-2 md:pt-6">
-      <nav className="flex items-center gap-2 font-display text-[1rem] font-medium tracking-[0.12em] uppercase text-muted mb-5 md:mb-8">
+      <nav className="flex items-center gap-2 text-[0.74rem] font-semibold tracking-[0.16em] uppercase text-muted mb-5 md:mb-8">
         <Link href="/shop" className="inline-flex items-center gap-1 hover:text-ink"><ChevronLeft size={16} /> Shop</Link>
         {product.category && (
           <>

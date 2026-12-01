@@ -135,7 +135,7 @@ export function ProductView({ product, freeThreshold }: Props) {
           </div>
         )}
 
-        <dl className="mt-6 py-5 border-y border-ink/25 space-y-2.5 font-display text-[1.1rem] font-semibold tracking-[0.1em] uppercase leading-tight max-w-md">
+        <dl className="mt-6 py-5 border-y border-ink/25 space-y-2.5 text-[0.74rem] font-semibold tracking-[0.16em] uppercase leading-tight max-w-md">
           <dt className="sr-only">Style number</dt>
           <dd>#{product.id.slice(-6).toUpperCase()}</dd>
           <dt className="sr-only">Availability</dt>
@@ -197,7 +197,7 @@ export function ProductView({ product, freeThreshold }: Props) {
           <Accordion title="Returns & refunds">
             Unworn items with tags attached can be returned within 7 days of delivery. See our returns policy for details.
           </Accordion>
-          <a href={whatsappLink(`Hi CLASSICCC, I have a question about the ${product.name}`)} target="_blank" rel="noreferrer" className="flex items-center gap-3 py-5 font-display text-[1.1rem] font-semibold tracking-[0.1em] uppercase hover:opacity-60">
+          <a href={whatsappLink(`Hi CLASSICCC, I have a question about the ${product.name}`)} target="_blank" rel="noreferrer" className="flex items-center gap-3 py-5 text-[0.74rem] font-semibold tracking-[0.16em] uppercase hover:opacity-60">
             <MessageCircle size={20} strokeWidth={2} /> Questions? Chat with us on WhatsApp
           </a>
         </div>
@@ -209,7 +209,7 @@ export function ProductView({ product, freeThreshold }: Props) {
 function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className="group py-5">
-      <summary className="flex items-center justify-between cursor-pointer list-none font-display text-[1.1rem] font-semibold tracking-[0.1em] uppercase">
+      <summary className="flex items-center justify-between cursor-pointer list-none text-[0.74rem] font-semibold tracking-[0.16em] uppercase">
         {title}
         <ChevronDown size={18} className="transition-transform group-open:rotate-180" />
       </summary>

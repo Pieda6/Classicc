@@ -39,7 +39,7 @@ export function Welcome({ next, initialMode }: { next: string; initialMode: "sig
         </div>
         <p
           aria-hidden
-          className="absolute inset-x-0 top-[16%] text-center font-display font-semibold leading-[0.8] text-[22vw] lg:text-[12.5vw] text-outline text-paper/25 select-none"
+          className="absolute inset-x-0 top-[16%] text-center font-display font-semibold leading-[0.8] text-[15vw] lg:text-[8.4vw] text-outline text-paper/25 select-none"
         >
           CLASSICCC
         </p>
@@ -47,7 +47,7 @@ export function Welcome({ next, initialMode }: { next: string; initialMode: "sig
         <img
           src="/brand/hero-model.webp"
           alt="Model wearing the CLASSICCC Timeless Elegance shirt"
-          className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[76%] w-auto max-w-none object-contain grayscale contrast-[1.1] animate-fade-up [animation-duration:1.4s]"
+          className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[76%] w-auto max-w-none object-contain animate-fade-up [animation-duration:1.4s]"
         />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink via-ink/80 to-transparent" />
         <div className="absolute left-6 md:left-10 bottom-6 md:bottom-10 max-w-sm">
@@ -73,12 +73,12 @@ export function Welcome({ next, initialMode }: { next: string; initialMode: "sig
                 aria-selected={mode === m}
                 onClick={() => setMode(m)}
                 className={cn(
-                  "relative pb-3 font-display text-[1.15rem] font-semibold tracking-[0.12em] uppercase transition-colors",
+                  "relative pb-3 text-[0.74rem] font-semibold tracking-[0.16em] uppercase transition-colors",
                   mode === m ? "text-ink" : "text-ink/40 hover:text-ink/70",
                 )}
               >
                 {m === "signup" ? "Create account" : "Log in"}
-                <span className={cn("absolute left-0 right-0 -bottom-px h-[4px] bg-ink transition-transform origin-left", mode === m ? "scale-x-100" : "scale-x-0")} />
+                <span className={cn("absolute left-0 right-0 -bottom-px h-[3px] bg-clay transition-transform origin-left", mode === m ? "scale-x-100" : "scale-x-0")} />
               </button>
             ))}
           </div>
@@ -102,8 +102,8 @@ export function Welcome({ next, initialMode }: { next: string; initialMode: "sig
           )}
         >
           <div className="relative">
-            <p className="font-display font-semibold leading-[0.8] text-[17vw] md:text-[12vw] text-outline text-paper/30">CLASSICCC</p>
-            <p className="absolute inset-0 font-display font-semibold leading-[0.8] text-[17vw] md:text-[12vw] text-paper [animation:wordfill_1.9s_cubic-bezier(.65,0,.35,1)_both]">CLASSICCC</p>
+            <p className="font-display font-semibold leading-[0.8] text-[13vw] md:text-[10vw] text-outline text-paper/30">CLASSICCC</p>
+            <p className="absolute inset-0 font-display font-semibold leading-[0.8] text-[13vw] md:text-[10vw] text-paper [animation:wordfill_1.9s_cubic-bezier(.65,0,.35,1)_both]">CLASSICCC</p>
             <p className="mt-6 text-center text-[0.75rem] tracking-[0.6em] text-paper/60">MOVE IN SILENCE</p>
           </div>
         </div>

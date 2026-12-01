@@ -68,7 +68,7 @@ export function HeroBuyPanel({ product }: { product: HeroProduct }) {
         </>
       )}
 
-      <dl className="py-4 space-y-2 font-display text-[1.1rem] font-semibold tracking-[0.1em] uppercase leading-tight">
+      <dl className="py-4 space-y-2 text-[0.74rem] font-semibold tracking-[0.16em] uppercase leading-tight">
         <dt className="sr-only">Piece</dt>
         <dd>
           <Link href={`/product/${product.slug}`} className="hover:underline underline-offset-4">{product.name}</Link>

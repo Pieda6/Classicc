@@ -31,10 +31,10 @@ export function ColorSwatches({
               className={cn("block border border-ink/10 transition-transform group-hover:-translate-y-0.5", size === "sm" ? "size-12" : "size-14")}
               style={{ background: c.hex }}
             />
-            <span className={cn("block mt-1.5 h-[5px] w-full transition-colors", active ? "bg-ink" : "bg-transparent")} />
+            <span className={cn("block mt-1.5 h-[3px] w-full transition-colors", active ? "bg-clay" : "bg-transparent")} />
             <span
               className={cn(
-                "mt-2 font-display text-[1.05rem] font-semibold tracking-[0.1em] uppercase leading-none max-w-[4.5rem] truncate",
+                "mt-2 text-[0.64rem] font-semibold tracking-[0.12em] uppercase leading-none max-w-[4.5rem] truncate",
                 active ? "text-ink" : "text-ink/60",
               )}
             >

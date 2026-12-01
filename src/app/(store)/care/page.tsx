@@ -22,7 +22,7 @@ export default function CarePage() {
       <div className="container-x mt-14 grid sm:grid-cols-2 border-t-2 border-ink">
         {CARE.map(([t, c], i) => (
           <Reveal key={t} delay={(i % 2) * 80} className="border-b border-ink/15 py-8 sm:pr-10 sm:odd:border-r sm:even:pl-10">
-            <p className="font-display text-sm font-semibold tracking-[0.16em] text-muted">{String(i + 1).padStart(2, "0")}</p>
+            <p className="text-[0.72rem] font-semibold tracking-[0.16em] text-muted">{String(i + 1).padStart(2, "0")}</p>
             <h2 className="mt-2 font-display text-2xl font-semibold">{t}</h2>
             <p className="mt-3 text-[0.88rem] leading-[1.85] text-muted max-w-md">{c}</p>
           </Reveal>

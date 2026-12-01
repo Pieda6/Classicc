@@ -28,7 +28,7 @@ export function NewsletterForm({ source = "footer", tone = "light", className }:
           placeholder="your@email.com"
           className={cn("flex-1 min-w-0 bg-transparent outline-none text-[0.95rem] py-1", dark ? "placeholder:text-paper/40" : "placeholder:text-ink/40")}
         />
-        <button disabled={pending} className="font-display text-[1.05rem] font-semibold tracking-[0.14em] uppercase hover:opacity-60 disabled:opacity-40" data-cursor="JOIN">
+        <button disabled={pending} className="text-[0.74rem] font-semibold tracking-[0.16em] uppercase hover:opacity-60 disabled:opacity-40" data-cursor="JOIN">
           {pending ? "…" : "Subscribe →"}
         </button>
       </div>

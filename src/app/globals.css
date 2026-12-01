@@ -1,24 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  /* Pure white and black. Greys only for image placeholders and hairlines. */
-  --color-bg: #ffffff;
-  --color-paper: #ffffff;
-  --color-butter: #f5f5f5;
-  --color-stone: #f2f2f2;
-  --color-ink: #0a0a0a;
-  --color-muted: #6b6b6b;
-  --color-line: #e3e3e3;
-  --color-clay: #0a0a0a;
-  --color-clay-dark: #0a0a0a;
+  /* Warm cream canvas with near-black ink — the original CLASSICCC look. */
+  --color-bg: #eeebe3;
+  --color-paper: #faf8f0;
+  --color-butter: #f4f1e8;
+  --color-stone: #e4e1da;
+  --color-ink: #111110;
+  --color-muted: #6e6a63;
+  --color-line: #dcd7cc;
+  /* Accent: a warm terracotta used sparingly — sale tags, progress, hovers,
+     chapter numbers and one or two bold bands. --color-ember is its lighter
+     twin for use on black. */
+  --color-clay: #b4582b;
+  --color-clay-dark: #8f4220;
+  --color-ember: #e08a55;
+  --color-blush: #f1ddcb;
   --color-metal: #474b50;
   --color-heart: #0a0a0a;
   --color-success: #2f6b46;
   --color-danger: #b4382a;
 
-  --font-sans: var(--font-body), ui-monospace, monospace;
-  --font-display: var(--font-display-face), "Arial Narrow", ui-sans-serif, sans-serif;
-  --font-mono: var(--font-body), ui-monospace, monospace;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-body), ui-sans-serif, sans-serif;
 
   --radius-card: 0px;
   --radius-xs: 0px;
@@ -50,8 +54,7 @@
   body {
     background: var(--color-bg);
     color: var(--color-ink);
-    font-size: 0.94rem;
-    letter-spacing: 0.01em;
+    font-size: 0.95rem;
   }
   ::selection {
     background: var(--color-ink);
@@ -61,7 +64,8 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
-  input, select, textarea, button { font: inherit; }
+  input, select, textarea, button { font: inherit; letter-spacing: inherit; }
+  button { text-transform: inherit; }
 }
 
 @layer components {
@@ -80,13 +84,12 @@
   /* Condensed, all-caps display face (headings, labels, buttons) */
   .font-display {
     text-transform: uppercase;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
   }
   .eyebrow {
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.32em;
     text-transform: uppercase;
   }
   .btn {
@@ -95,11 +98,10 @@
     justify-content: center;
     gap: 0.6rem;
     border-radius: 0;
-    padding: 0.95rem 1.8rem;
-    font-family: var(--font-display);
-    font-size: 1rem;
+    padding: 0.95rem 1.9rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
     cursor: pointer;
@@ -108,22 +110,23 @@
   .btn:active { transform: scale(0.985); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-dark { background: var(--color-ink); color: var(--color-paper); border: 1px solid var(--color-ink); }
-  .btn-dark:hover { background: #2b2c2f; }
+  .btn-dark:hover { background: var(--color-clay); border-color: var(--color-clay); }
   .btn-light { background: transparent; color: var(--color-ink); border: 1px solid var(--color-ink); }
   .btn-light:hover { background: var(--color-ink); color: var(--color-paper); }
-  .btn-clay { background: var(--color-clay); color: var(--color-paper); }
+  .btn-clay { background: var(--color-clay); color: var(--color-paper); border: 1px solid var(--color-clay); }
   .btn-clay:hover { background: var(--color-clay-dark); }
   .btn-butter { background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-line); }
   .btn-butter:hover { border-color: var(--color-ink); }
   .link-underline {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    padding-bottom: 3px;
-    border-bottom: 3px solid currentColor;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid currentColor;
+    transition: color 0.2s;
   }
+  .link-underline:hover { color: var(--color-clay); }
   .card {
     background: var(--color-paper);
     border: 1px solid var(--color-line);
@@ -141,10 +144,9 @@
   .field:focus { outline: none; border-color: var(--color-ink); }
   .label {
     display: block;
-    font-family: var(--font-display);
-    font-size: 0.9rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     margin-bottom: 0.5rem;
     color: var(--color-ink);
@@ -155,16 +157,16 @@
     border-radius: 0;
     border: 1px solid var(--color-line);
     background: var(--color-paper);
-    padding: 0.5rem 1rem;
-    font-family: var(--font-display);
-    font-size: 0.92rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
+    padding: 0.55rem 1.05rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     white-space: nowrap;
     transition: all 0.2s;
   }
   .chip:hover { border-color: var(--color-ink); }
+  .chip:hover { border-color: var(--color-clay); color: var(--color-clay-dark); }
   .chip[data-active="true"] { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
   /* Square size box, as on the product page */
   .size-box {
@@ -175,9 +177,9 @@
     padding-inline: 0.5rem;
     border: 1px solid var(--color-line);
     background: var(--color-paper);
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 500;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     transition: all 0.2s;
   }
   .size-box:hover { border-color: var(--color-ink); }
@@ -197,8 +199,8 @@
 /* Shared scroll-story helpers */
 @layer components {
   .text-outline { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px currentColor; }
-  .bw-img { filter: grayscale(1) contrast(1.05); transition: filter 0.7s ease, transform 0.9s cubic-bezier(.2,.7,.2,1); }
-  .group:hover .bw-img, .bw-img:hover { filter: grayscale(0) contrast(1); }
+  /* Product photos always show their true colours; hover only zooms. */
+  .bw-img { transition: transform 0.9s cubic-bezier(.2,.7,.2,1); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

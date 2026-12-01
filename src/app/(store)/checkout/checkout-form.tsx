@@ -162,10 +162,10 @@ export function CheckoutForm({
                   {toFree !== null && toFree > 0 && (
                     <>
                       <p className="text-muted">Add <strong className="text-ink font-medium">{formatMoney(toFree)}</strong> more for free delivery to {zone.state || zone.name}.</p>
-                      <div className="mt-2 h-[3px] bg-ink/10"><div className="h-full bg-ink transition-all" style={{ width: `${Math.min(100, (afterDiscount / (afterDiscount + toFree)) * 100)}%` }} /></div>
+                      <div className="mt-2 h-[3px] bg-ink/10"><div className="h-full bg-clay transition-all" style={{ width: `${Math.min(100, (afterDiscount / (afterDiscount + toFree)) * 100)}%` }} /></div>
                     </>
                   )}
-                  {toFree === 0 && <p className="text-success">You&apos;ve unlocked free delivery.</p>}
+                  {toFree === 0 && <p className="text-clay-dark font-medium">You&apos;ve unlocked free delivery.</p>}
                 </div>
               )}
             </div>

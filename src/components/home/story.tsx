@@ -14,10 +14,10 @@ const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 
 export function ChapterMark({ n, title, tone = "dark", progress }: { n: string; title: string; tone?: "dark" | "light"; progress?: number }) {
   return (
-    <div className={cn("flex items-center gap-4 font-display text-[0.85rem] font-semibold tracking-[0.2em] uppercase", tone === "light" ? "text-paper" : "text-ink")}>
-      {n}
-      <span className="relative block w-16 h-[2px] bg-current/30 overflow-hidden">
-        <span className="absolute inset-y-0 left-0 bg-current" style={{ width: `${Math.round((progress ?? Number(n) / 8) * 100)}%` }} />
+    <div className={cn("flex items-center gap-4 text-[0.72rem] font-semibold tracking-[0.2em] uppercase", tone === "light" ? "text-paper" : "text-ink")}>
+      <span className={tone === "light" ? "text-ember" : "text-clay"}>{n}</span>
+      <span className="relative block w-16 h-[2px] bg-current/25 overflow-hidden">
+        <span className={cn("absolute inset-y-0 left-0", tone === "light" ? "bg-ember" : "bg-clay")} style={{ width: `${Math.round((progress ?? Number(n) / 8) * 100)}%` }} />
       </span>
       {title}
     </div>
@@ -63,10 +63,10 @@ export function ChapterRail() {
     <nav aria-label="Chapters" className={cn("hidden lg:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col gap-3 transition-colors duration-500", dark ? "text-paper" : "text-ink")}>
       {CHAPTERS.map(([id, label], i) => (
         <a key={id} href={`#${id}`} className="group flex items-center justify-end gap-3" aria-current={i === active ? "step" : undefined}>
-          <span className="font-display text-[0.72rem] font-semibold tracking-[0.18em] uppercase opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0">
+          <span className="text-[0.74rem] font-semibold tracking-[0.16em] uppercase opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0">
             {String(i + 1).padStart(2, "0")} {label}
           </span>
-          <span className={cn("block h-[2px] bg-current transition-all duration-500", i === active ? "w-8" : "w-3 opacity-40 group-hover:opacity-100")} />
+          <span className={cn("block h-[2px] transition-all duration-500", i === active ? (dark ? "w-8 bg-ember" : "w-8 bg-clay") : "w-3 bg-current opacity-40 group-hover:opacity-100")} />
         </a>
       ))}
     </nav>
@@ -113,8 +113,8 @@ export function Preloader() {
       <div className="absolute inset-x-6 md:inset-x-16 top-8 flex justify-between eyebrow text-paper/50"><span>CLASSICCC — Timeless elegance</span><span>Lagos · Nigeria</span></div>
       <div className="absolute inset-0 grid place-items-center">
         <div className="relative">
-          <p className="font-display font-semibold leading-[0.8] text-[19vw] md:text-[15vw] text-outline text-paper/25">CLASSICCC</p>
-          <p className="absolute inset-0 font-display font-semibold leading-[0.8] text-[19vw] md:text-[15vw]" style={{ clipPath: `inset(0 ${100 - n}% 0 0)` }}>CLASSICCC</p>
+          <p className="font-display font-semibold leading-[0.8] text-[13.5vw] md:text-[11vw] text-outline text-paper/25">CLASSICCC</p>
+          <p className="absolute inset-0 font-display font-semibold leading-[0.8] text-[13.5vw] md:text-[11vw]" style={{ clipPath: `inset(0 ${100 - n}% 0 0)` }}>CLASSICCC</p>
         </div>
       </div>
       <p className="absolute right-6 md:right-16 bottom-6 md:bottom-10 font-display font-light text-[22vw] md:text-[9rem] leading-[0.8] tabular-nums">{String(n).padStart(3, "0")}</p>
@@ -152,7 +152,7 @@ export function HeroWordmark() {
   }, []);
   return (
     <div ref={ref} aria-hidden className="will-change-transform">
-      <p className="flex justify-center font-display font-semibold leading-[0.8] tracking-[-0.005em] text-[19.5vw] xl:text-[17.6vw] 2xl:text-[16rem] select-none">
+      <p style={{ fontStretch: "105%" }} className="flex justify-center font-display font-semibold leading-[0.8] tracking-[-0.02em] text-[14vw] md:text-[clamp(5rem,14.2vw,13.6rem)] select-none">
         {"CLASSICCC".split("").map((c, i) => (
           <span key={i} className="inline-block overflow-hidden">
             <span
@@ -180,12 +180,12 @@ export function Manifesto() {
     <section ref={ref} id="silence" data-tone="dark" className="relative h-[260vh] bg-ink text-paper" style={{ "--n": words.length } as CSSProperties}>
       <div className="sticky top-0 h-svh overflow-hidden flex flex-col justify-center container-x">
         <div className="absolute inset-x-4 md:inset-x-10 xl:inset-x-[4.5rem] top-10 md:top-14 flex justify-between eyebrow text-paper/50">
-          <span>02 — The silence</span>
+          <span><span className="text-ember">02</span> — The silence</span>
           <span>Our story</span>
         </div>
-        <p className="font-display font-medium uppercase leading-[1.02] text-[2.2rem] sm:text-5xl lg:text-[4.2rem] max-w-[18ch] lg:max-w-[24ch]">
+        <p className="font-display font-medium uppercase leading-[1.02] text-[1.9rem] sm:text-4xl lg:text-[3.3rem] max-w-[20ch] lg:max-w-[26ch]">
           {words.map((w, i) => (
-            <span key={i} style={{ "--i": i, opacity: "clamp(0.16, calc((var(--p, 0) - 0.05) / 0.8 * var(--n) - var(--i) + 1), 1)" } as CSSProperties}>
+            <span key={i} className={w.startsWith("CLASSICCC") ? "text-ember" : undefined} style={{ "--i": i, opacity: "clamp(0.16, calc((var(--p, 0) - 0.05) / 0.8 * var(--n) - var(--i) + 1), 1)" } as CSSProperties}>
               {w}{" "}
             </span>
           ))}
@@ -260,7 +260,7 @@ export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
           className="flex items-start gap-6 md:gap-8 px-4 md:px-10 xl:px-[4.5rem] py-16 md:py-0 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none no-scrollbar will-change-transform"
         >
           <div className="shrink-0 w-[78vw] sm:w-[22rem] md:w-[26rem] snap-start md:pr-6">
-            <p className="eyebrow">03 — The pieces</p>
+            <p className="eyebrow"><span className="text-clay">03</span> — The pieces</p>
             <h2 className="mt-4 font-display text-6xl md:text-[6.5rem] font-semibold leading-[0.85]">New<br />vibes.</h2>
             <p className="mt-6 max-w-xs text-[0.88rem] font-light leading-[1.9] tracking-[0.1em]">
               {total} pieces in our quietest palette yet. Keep scrolling — the collection moves sideways. Hover a piece to see its true colour.
@@ -280,18 +280,18 @@ export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.image} alt={p.name} loading="lazy" className="absolute inset-0 size-full object-cover bw-img group-hover:scale-[1.04]" />
                 )}
-                <span className="absolute left-0 top-0 bg-paper font-display text-[0.8rem] font-semibold tracking-[0.14em] px-2.5 py-1.5">{String(i + 1).padStart(2, "0")}</span>
+                <span className="absolute left-0 top-0 bg-clay text-paper text-[0.7rem] font-semibold tracking-[0.14em] px-2.5 py-1.5">{String(i + 1).padStart(2, "0")}</span>
               </div>
               <div className="mt-3 flex justify-between gap-3">
                 <div>
-                  <p className="font-display text-[1.2rem] font-semibold tracking-[0.06em] uppercase leading-tight">{p.name}</p>
+                  <p className="text-[0.74rem] font-semibold tracking-[0.16em] uppercase leading-tight">{p.name}</p>
                   {p.category && <p className="text-[0.75rem] text-muted mt-0.5">{p.category}</p>}
                 </div>
                 <p className="text-[0.82rem] tabular-nums" data-commerce>{formatMoney(p.price)}</p>
               </div>
             </Link>
           ))}
-          <Link href="/shop" className="shrink-0 w-[60vw] sm:w-72 aspect-[4/5] bg-ink text-paper flex flex-col justify-between p-7 snap-start group" data-cursor="OPEN">
+          <Link href="/shop" className="shrink-0 w-[60vw] sm:w-72 aspect-[4/5] bg-clay text-paper flex flex-col justify-between p-7 snap-start group hover:bg-clay-dark transition-colors">
             <span className="eyebrow text-paper/60">The full collection</span>
             <span className="font-display text-5xl font-semibold leading-[0.9]">Shop<br />all →</span>
           </Link>
@@ -299,8 +299,8 @@ export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
         {height && (
           <div className="absolute left-0 right-0 bottom-8 px-10 xl:px-[4.5rem] flex items-center gap-6">
             <ChapterMark n="03" title="The pieces" progress={0.375} />
-            <span className="ml-auto font-display text-lg font-semibold tracking-[0.1em] tabular-nums"><span ref={countRef}>01</span> / {String(pieces.length).padStart(2, "0")}</span>
-            <div className="w-[30vw] h-[2px] bg-ink/15"><div ref={barRef} className="h-full bg-ink" style={{ width: "4%" }} /></div>
+            <span className="ml-auto text-[0.8rem] font-semibold tracking-[0.14em] tabular-nums"><span ref={countRef}>01</span> / {String(pieces.length).padStart(2, "0")}</span>
+            <div className="w-[30vw] h-[2px] bg-ink/15"><div ref={barRef} className="h-full bg-clay" style={{ width: "4%" }} /></div>
             <span className="eyebrow text-[0.75rem]">Scroll →</span>
           </div>
         )}
@@ -335,7 +335,7 @@ export function Detail() {
           <img
             src="/brand/hero-model.webp"
             alt="Close-up of the Timeless Elegance back print"
-            className="absolute left-1/2 top-[-18%] w-[150%] md:w-[120%] max-w-none grayscale contrast-[1.1]"
+            className="absolute left-1/2 top-[-18%] w-[150%] md:w-[120%] max-w-none"
             style={{ transform: "translateX(-50%) scale(calc(1.35 - min(var(--p, 0) / 0.55, 1) * 0.25))", transformOrigin: "50% 40%" }}
           />
           {HOTSPOTS.map((h) => (
@@ -346,21 +346,21 @@ export function Detail() {
               aria-label={h.label}
               aria-pressed={open === h.id}
               data-cursor="READ"
-              className={cn("absolute size-5 -ml-2.5 -mt-2.5 rounded-full bg-paper transition-all duration-700", showSpots ? "opacity-100 scale-100" : "opacity-0 scale-0")}
-              style={{ left: `${h.x}%`, top: `${h.y}%`, boxShadow: "0 0 0 8px rgba(255,255,255,.25), 0 0 0 18px rgba(255,255,255,.08)" }}
+              className={cn("absolute size-5 -ml-2.5 -mt-2.5 rounded-full bg-ember transition-all duration-700", showSpots ? "opacity-100 scale-100" : "opacity-0 scale-0")}
+              style={{ left: `${h.x}%`, top: `${h.y}%`, boxShadow: "0 0 0 8px rgba(224,138,85,.3), 0 0 0 18px rgba(224,138,85,.1)" }}
             >
-              <span className="absolute inset-0 rounded-full bg-paper animate-ping opacity-40" />
+              <span className="absolute inset-0 rounded-full bg-ember animate-ping opacity-40" />
             </button>
           ))}
         </div>
         <div className="relative z-10 h-full container-x flex flex-col justify-end md:justify-center pb-24 md:pb-0 pointer-events-none">
           <div className="md:max-w-[32%] pointer-events-auto bg-ink/70 md:bg-transparent p-5 md:p-0 -mx-1">
-            <p className="eyebrow text-paper/50">04 — The detail</p>
+            <p className="eyebrow text-paper/50"><span className="text-ember">04</span> — The detail</p>
             <h2 className="mt-4 font-display text-4xl md:text-6xl font-semibold leading-[0.9]">Made to be looked at twice.</h2>
             <div className={cn("mt-8 transition-opacity duration-700", showSpots ? "opacity-100" : "opacity-0")}>
               {HOTSPOTS.map((h) => (
                 <button key={h.id} type="button" onClick={() => setOpen(h.id)} className="block w-full text-left border-t border-paper/15 py-3">
-                  <span className={cn("font-display text-lg font-semibold tracking-[0.12em] uppercase", open === h.id ? "text-paper" : "text-paper/40")}>{h.label}</span>
+                  <span className={cn("text-[0.78rem] font-semibold tracking-[0.14em] uppercase", open === h.id ? "text-ember" : "text-paper/40")}>{h.label}</span>
                   {open === h.id && <span className="block mt-1 text-[0.82rem] text-paper/70 leading-relaxed">{h.copy}</span>}
                 </button>
               ))}
@@ -382,7 +382,7 @@ export function Ghost() {
       <div className="sticky top-0 h-svh overflow-hidden">
         <p
           aria-hidden
-          className="absolute inset-x-0 top-[16%] text-center font-display font-bold leading-[0.8] tracking-[0.06em] text-[33vw] text-outline text-paper/20 select-none"
+          className="absolute inset-x-0 top-[16%] text-center font-display font-bold leading-[0.8] tracking-[0.04em] text-[23vw] text-outline text-ember/35 select-none"
           style={{ transform: "translateY(calc((0.5 - var(--p, 0)) * 120px))" }}
         >
           GHOST
@@ -398,7 +398,7 @@ export function Ghost() {
             transform: "translateX(-50%) translateY(calc((1 - clamp(0, (var(--p, 0) - 0.1) / 0.5, 1)) * 40px))",
           }}
         />
-        <div className="absolute inset-x-0 top-10 md:top-14 container-x eyebrow text-paper/50">05 — At its heart</div>
+        <div className="absolute inset-x-0 top-10 md:top-14 container-x eyebrow text-paper/50"><span className="text-ember">05</span> — At its heart</div>
         <div className="absolute left-4 md:left-10 xl:left-[4.5rem] bottom-24 max-w-md" style={{ opacity: "clamp(0, (var(--p, 0) - 0.3) / 0.2, 1)", transform: "translateY(calc((1 - clamp(0, (var(--p, 0) - 0.3) / 0.2, 1)) * 30px))" }}>
           <p className="font-display text-3xl md:text-5xl font-semibold leading-[0.98]">A symbol of quiet presence, individuality and mystery.</p>
         </div>
@@ -435,7 +435,7 @@ export function Wardrobe({ doors }: { doors: Door[] }) {
       }}
     >
       <div className="container-x flex justify-between eyebrow">
-        <span>06 — The wardrobe</span>
+        <span><span className="text-clay">06</span> — The wardrobe</span>
         <span className="text-muted">Choose a door</span>
       </div>
       <ul className="mt-10 border-t border-ink">
@@ -446,11 +446,11 @@ export function Wardrobe({ doors }: { doors: Door[] }) {
               data-cursor="ENTER"
               onPointerEnter={() => setHover(i)}
               onPointerLeave={() => setHover(null)}
-              className="group relative flex items-baseline container-x py-3 md:py-4 transition-colors duration-300 hover:bg-ink hover:text-paper"
+              className="group relative flex items-baseline container-x py-3 md:py-4 transition-colors duration-300 hover:bg-clay hover:text-paper"
             >
-              <span className="font-display font-semibold uppercase leading-[0.9] text-[13vw] md:text-[7vw] xl:text-[6.5rem] transition-transform duration-500 group-hover:translate-x-4">{d.label}</span>
+              <span className="font-display font-semibold uppercase leading-[0.9] text-[10vw] md:text-[6vw] xl:text-[5.5rem] transition-transform duration-500 group-hover:translate-x-4">{d.label}</span>
               <span className="ml-3 md:ml-6 text-[0.8rem] md:text-sm tabular-nums">({String(d.count).padStart(2, "0")})</span>
-              <span className="ml-auto font-display text-base md:text-xl font-semibold tracking-[0.12em] uppercase">
+              <span className="ml-auto text-[0.8rem] font-semibold tracking-[0.14em] uppercase">
                 <span className="group-hover:hidden">{String(i + 1).padStart(2, "0")}</span>
                 <span className="hidden group-hover:inline">Enter →</span>
               </span>
@@ -465,7 +465,7 @@ export function Wardrobe({ doors }: { doors: Door[] }) {
         alt=""
         aria-hidden
         className={cn(
-          "pointer-events-none absolute left-0 top-0 hidden md:block w-60 aspect-[4/5] object-cover grayscale shadow-[0_40px_60px_-20px_rgba(0,0,0,0.5)] z-10 transition-opacity duration-200",
+          "pointer-events-none absolute left-0 top-0 hidden md:block w-60 aspect-[4/5] object-cover shadow-[0_40px_60px_-20px_rgba(0,0,0,0.5)] z-10 transition-opacity duration-200",
           hover !== null && doors[hover]?.image ? "opacity-100" : "opacity-0",
         )}
       />
@@ -511,7 +511,7 @@ export function LookbookStrip({ images }: { images: string[] }) {
   const words = "TIMELESS ELEGANCE ✦ MOVE IN SILENCE ✦ LEAVE A LASTING IMPRESSION ✦ ";
   return (
     <section ref={ref} id="lookbook" data-tone="light" className="relative bg-paper pb-24">
-      <div className="bg-ink text-paper py-5 md:py-7 overflow-hidden whitespace-nowrap" aria-hidden>
+      <div className="bg-clay text-paper py-5 md:py-7 overflow-hidden whitespace-nowrap" aria-hidden>
         <div ref={marquee} className="inline-flex will-change-transform font-display font-semibold text-5xl md:text-[5.5rem] leading-none">
           <span className="pr-8">{words}</span>
           <span className="pr-8 text-outline">{words}</span>
@@ -521,7 +521,7 @@ export function LookbookStrip({ images }: { images: string[] }) {
       </div>
       <div className="container-x mt-14 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="eyebrow">07 — Lookbook, Vol. 01</p>
+          <p className="eyebrow"><span className="text-clay">07</span> — Lookbook, Vol. 01</p>
           <h2 className="mt-3 font-display text-5xl md:text-6xl font-semibold leading-[0.9]">The looks.</h2>
         </div>
         <Magnetic><Link href="/lookbook" className="btn btn-dark" data-cursor="OPEN">Open the lookbook</Link></Magnetic>
@@ -553,15 +553,15 @@ export function Finale() {
     <section id="finale" data-tone="dark" className="relative bg-ink text-paper pt-20 md:pt-28 overflow-hidden">
       <div className="container-x grid md:grid-cols-[1.2fr_1fr] gap-12 items-end">
         <Reveal>
-          <p className="eyebrow text-paper/50">08 — Leave a lasting impression</p>
-          <h2 className="mt-5 font-display text-5xl md:text-[6.5rem] font-semibold leading-[0.86]">Move in<br />silence.</h2>
+          <p className="eyebrow text-paper/50"><span className="text-ember">08</span> — Leave a lasting impression</p>
+          <h2 className="mt-5 font-display text-5xl md:text-[5.5rem] font-semibold leading-[0.9]">Move in<br />silence<span className="text-ember">.</span></h2>
         </Reveal>
         <Reveal delay={120} className="space-y-6">
           <p className="text-[0.9rem] font-light leading-[1.9] tracking-[0.08em] text-paper/70 max-w-md">
             Delivery to all 36 states and the FCT. Easy 7-day returns. Secure payment with Paystack. Your information is never shared.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Magnetic><Link href="/shop" className="btn bg-paper text-ink border border-paper" data-cursor="SHOP">Shop the collection</Link></Magnetic>
+            <Magnetic><Link href="/shop" className="btn btn-clay hover:bg-ember hover:border-ember">Shop the collection</Link></Magnetic>
             <Magnetic><Link href="/about" className="btn border border-paper/60 text-paper hover:bg-paper hover:text-ink">Our story</Link></Magnetic>
           </div>
         </Reveal>
@@ -574,12 +574,12 @@ export function Finale() {
           ["Private by design", "We never share your data"],
         ].map(([t, c]) => (
           <div key={t} className="py-6 pr-4 border-b md:border-b-0 border-paper/15">
-            <p className="font-display text-xl font-semibold tracking-[0.1em] uppercase">{t}</p>
+            <p className="text-[0.78rem] font-semibold tracking-[0.16em] uppercase text-ember">{t}</p>
             <p className="text-[0.78rem] text-paper/55 mt-1">{c}</p>
           </div>
         ))}
       </div>
-      <p aria-hidden className="mt-10 flex justify-center font-display font-semibold leading-[0.78] text-[19.5vw] -mb-[2.5vw] select-none">
+      <p aria-hidden className="mt-10 flex justify-center font-display font-semibold leading-[0.78] text-[12.5vw] -mb-[1.6vw] select-none">
         {"CLASSICCC".split("").map((c, i) => (
           <Reveal key={i} as="span" delay={i * 60} y={80} className="inline-block">{c}</Reveal>
         ))}

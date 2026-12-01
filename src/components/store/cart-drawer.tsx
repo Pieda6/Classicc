@@ -38,7 +38,7 @@ export function CartDrawer({ freeThreshold }: { freeThreshold: number }) {
                 <>You&apos;ve unlocked <strong>free delivery</strong>.</>
               )}
               <div className="mt-2 h-1.5 bg-ink/10 overflow-hidden">
-                <div className="h-full bg-ink transition-all" style={{ width: `${Math.min(100, (subtotal / freeThreshold) * 100)}%` }} />
+                <div className="h-full bg-clay transition-all" style={{ width: `${Math.min(100, (subtotal / freeThreshold) * 100)}%` }} />
               </div>
             </div>
           )}

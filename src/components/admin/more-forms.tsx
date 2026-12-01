@@ -6,7 +6,7 @@ import { FormMessage, SubmitButton } from "@/components/store/form-bits";
 
 export type StoreSettings = { requireAccount: string; announcement: string; heroProductSlug: string; heroHeadline: string; heroCopy: string };
 
-export function SettingsForm({ settings, products }: { settings: StoreSettings; products: { slug: string; name: string }[] }) {
+export function SettingsForm({ settings }: { settings: StoreSettings }) {
   const [state, action] = useActionState<AdminState, FormData>(saveSettings, undefined);
   return (
     <form action={action} className="space-y-6">
@@ -24,24 +24,6 @@ export function SettingsForm({ settings, products }: { settings: StoreSettings; 
       <section className="space-y-3">
         <h3 className="eyebrow">Announcement bar</h3>
         <input name="announcement" defaultValue={settings.announcement} maxLength={160} className="field" placeholder="Leave empty to show the free-delivery message" />
-      </section>
-      <section className="space-y-3">
-        <h3 className="eyebrow">Home page</h3>
-        <div>
-          <label className="label" htmlFor="heroProductSlug">Product sold from the home page panel</label>
-          <select id="heroProductSlug" name="heroProductSlug" defaultValue={settings.heroProductSlug} className="field">
-            <option value="">Automatic — newest featured product in stock</option>
-            {products.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="label" htmlFor="heroHeadline">Hero headline</label>
-          <input id="heroHeadline" name="heroHeadline" defaultValue={settings.heroHeadline} maxLength={60} className="field" />
-        </div>
-        <div>
-          <label className="label" htmlFor="heroCopy">Hero text</label>
-          <textarea id="heroCopy" name="heroCopy" defaultValue={settings.heroCopy} maxLength={300} rows={3} className="field" />
-        </div>
       </section>
       <SubmitButton pendingText="Saving…">Save settings</SubmitButton>
     </form>

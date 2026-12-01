@@ -92,7 +92,7 @@ export function Footer({ categories = [] }: { categories?: NavCategory[] }) {
           ))}
         </div>
       )}
-      <div className="container-x mt-10 flex flex-col md:flex-row gap-2 justify-between font-display text-[0.85rem] tracking-[0.12em] uppercase text-muted border-t border-ink/15 pt-6 pb-4">
+      <div className="container-x mt-10 flex flex-col md:flex-row gap-2 justify-between text-[0.7rem] font-semibold tracking-[0.14em] uppercase text-muted border-t border-ink/15 pt-6 pb-4">
         <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
         <p>Secure payments powered by Paystack</p>
       </div>

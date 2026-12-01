@@ -25,11 +25,11 @@ export function MobileTabBar() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative h-full flex flex-col items-center justify-center gap-1 font-display text-[0.8rem] font-semibold tracking-[0.12em] uppercase",
+                  "relative h-full flex flex-col items-center justify-center gap-1 text-[0.74rem] font-semibold tracking-[0.16em] uppercase",
                   active ? "text-ink" : "text-muted",
                 )}
               >
-                {active && <span className="absolute top-0 inset-x-5 h-[4px] bg-ink" />}
+                {active && <span className="absolute top-0 inset-x-5 h-[3px] bg-clay" />}
                 <Icon size={21} strokeWidth={active ? 2.3 : 1.8} />
                 {label}
               </Link>
