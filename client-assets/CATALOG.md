@@ -6,6 +6,7 @@ site yet: when the list is complete, every product is prepared and added in one 
 | # | Product | Price (₦) | For | Category | Sizes | Colours | Stock | Photos | Missing |
 |---|---------|-----------|-----|----------|-------|---------|-------|--------|---------|
 | 1 | NAVA | 27,000 | Men | Shirt (short-sleeve zip shirt) | ? | Black | ? | `products/01-nava/1-front.jpg`, `2-back.jpg` (gallery: slide between them) | sizes, stock, description |
+| 2 | ARIS | 27,000 | Men | Shirt (short-sleeve camp-collar shirt, GHOST logo) | ? | White | ? | `products/02-aris/1-wall.webp`, `2-front.webp` (gallery) | sizes, stock, description |
 
 ## Notes
 
@@ -13,3 +14,5 @@ site yet: when the list is complete, every product is prepared and added in one 
   white Polaroid frame and keep the outdoor background (a cut-out would lose the mood,
   and the back view is too small to cut cleanly). Files are 720×1080, so originals
   would look sharper if the client has them.
+- 02 ARIS: same Polaroid style (orange wall close-up + full front outdoors). Same plan:
+  crop the frame, keep the backgrounds.
