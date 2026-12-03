@@ -11,6 +11,7 @@ site yet: when the list is complete, every product is prepared and added in one 
 | 4 | AVALON | 27,000 | Men | Shirt (short-sleeve zip shirt, like NAVA) | ? | Plum / purple (name to confirm) | ? | `products/04-avalon/1-front.jpg` (one photo) | sizes, stock, description, colour name, more photos? |
 | 5 | ARIS Girlie | 24,000 | Women | Shirt (cropped short-sleeve camp-collar shirt, GHOST logo, blue/black ink artwork on front) | ? | White | ? | `products/05-aris-girlie/1-seated.webp`, `2-closeup.webp` (gallery) | sizes, stock, description |
 | 6 | NAVA Girlie | 24,000 | Women | Shirt (cropped short-sleeve zip shirt, GHOST logo, portrait artwork on front) | ? | Black | ? | `products/06-nava-girlie/1-front.webp`, `2-pair.webp` (gallery) | sizes, stock, description |
+| 7 | MAEVA Girlie | 24,000 | Women | Shirt (short-sleeve camp-collar shirt, GHOST logo front, "ELEGANTIA AETERNA" arched print back) | ? | Blue | ? | `products/07-maeva-girlie/1-closeup.jpg`, `2-back.jpg` (gallery) | sizes, stock, description |
 
 ## Notes
 
@@ -29,3 +30,6 @@ site yet: when the list is complete, every product is prepared and added in one 
 - 06 NAVA Girlie: women's cropped version of NAVA. Second photo shows her next to a man
   in NAVA (back print visible), so it also works as a third slide on NAVA and as a
   lookbook / home page image (matching his-and-hers set).
+- 07 MAEVA Girlie: women's version of MAEVA. Close-up of the front logo + back view with
+  the arched "ELEGANTIA AETERNA" print. Consider showing the back photo first: it shows
+  more of the shirt than the close-up.
