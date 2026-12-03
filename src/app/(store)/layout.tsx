@@ -17,7 +17,12 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     getCurrentUser(),
     getFreeDeliveryThreshold(),
     getSettings(["requireAccount", "announcement"]),
-    prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { name: true, slug: true, group: true } }),
+    prisma.category.findMany({
+      // Only categories that have something to buy, so menus never lead to an empty page.
+      where: { products: { some: { active: true } } },
+      orderBy: { sortOrder: "asc" },
+      select: { name: true, slug: true, group: true },
+    }),
   ]);
 
   if (!user && settings.requireAccount === "1") {

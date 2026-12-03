@@ -42,6 +42,9 @@ const cols = [
   },
 ];
 
+/** "/shop?group=footwear" → "FOOTWEAR", so links to empty sections can be hidden. */
+const groupHref = (href: string) => href.match(/group=(\w+)/)?.[1].toUpperCase();
+
 export function Footer({ categories = [] }: { categories?: NavCategory[] }) {
   return (
     <footer className="bg-paper border-t border-ink/10 mt-24 pb-20 md:pb-0 overflow-hidden">
@@ -75,7 +78,7 @@ export function Footer({ categories = [] }: { categories?: NavCategory[] }) {
           <div key={c.title}>
             <p className="eyebrow mb-4">{c.title}</p>
             <ul className="space-y-2.5 text-[0.85rem]">
-              {c.links.map(([href, label]) => (
+              {c.links.filter(([href]) => !groupHref(href) || categories.some((x) => x.group === groupHref(href))).map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="text-muted hover:text-ink">{label}</Link>
                 </li>

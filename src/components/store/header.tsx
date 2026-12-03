@@ -55,7 +55,7 @@ function NavLinks({ className, categories }: { className?: string; categories: N
       {open && (
         <div className="absolute left-0 right-0 top-full bg-bg border-t border-ink/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] animate-fade-up [animation-duration:250ms]">
           <div className="container-x py-10 grid grid-cols-[repeat(3,1fr)_1.2fr] gap-10">
-            {GROUPS.map((g) => (
+            {GROUPS.filter((g) => categories.some((c) => c.group === g.key)).map((g) => (
               <div key={g.key}>
                 <Link href={`/shop?group=${g.key.toLowerCase()}`} className="eyebrow border-b-2 border-clay pb-1">{g.label}</Link>
                 <ul className="mt-5 space-y-2.5">

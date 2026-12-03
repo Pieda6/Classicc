@@ -74,7 +74,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       take: PAGE_SIZE,
     }),
     prisma.product.count({ where }),
-    prisma.category.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.category.findMany({ where: { products: { some: { active: true } } }, orderBy: { sortOrder: "asc" } }),
     prisma.productVariant.findMany({
       where: { product: base },
       select: { size: true, color: true, colorHex: true },

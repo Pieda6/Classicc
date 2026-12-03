@@ -48,8 +48,14 @@ export default async function HomePage() {
     door("Men", "/shop?gender=MEN", men),
     door("Footwear", "/shop?group=footwear", footwear),
     door("Accessories", "/shop?group=accessories", accessories),
+  ].filter((d) => d.count > 0);
+  const lookImages = [
+    "/brand/hero-model.webp",
+    // Prefer the second photo of each piece (back views, pairs), then the first.
+    ...[...new Set([...products.map((p) => p.images[1]?.url), ...products.map((p) => p.images[0]?.url)])]
+      .filter((u): u is string => Boolean(u))
+      .slice(0, 3),
   ];
-  const lookImages = ["/brand/hero-model.webp", ...pieces.slice(2, 5).map((p) => p.image).filter((x): x is string => Boolean(x))];
 
   return (
     <>

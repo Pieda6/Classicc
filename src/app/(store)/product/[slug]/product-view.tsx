@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Check, ChevronDown, MessageCircle, Minus, Plus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, MessageCircle, Minus, Plus } from "lucide-react";
 import { useCart } from "@/components/store/cart-context";
 import { HeartButton } from "@/components/store/heart-button";
 import { ColorSwatches, SizeBoxes } from "@/components/store/variant-pickers";
@@ -42,7 +42,17 @@ export function ProductView({ product, freeThreshold }: Props) {
     const forColor = product.images.filter((i) => !i.color || i.color === color);
     return forColor.length ? forColor : product.images;
   }, [product.images, color]);
-  const image = images[Math.min(imageIndex, images.length - 1)];
+  const slider = useRef<HTMLDivElement>(null);
+  const goTo = (i: number) => {
+    const el = slider.current;
+    const next = Math.max(0, Math.min(images.length - 1, i));
+    setImageIndex(next);
+    el?.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+  };
+  // A new colour can mean a different set of photos: start again from the first.
+  useEffect(() => {
+    slider.current?.scrollTo({ left: 0 });
+  }, [images]);
 
   const variant = product.variants.find((v) => v.color === color && v.size === size);
   const stockFor = (s: string) => product.variants.find((v) => v.color === color && v.size === s)?.stock ?? 0;
@@ -87,7 +97,7 @@ export function ProductView({ product, freeThreshold }: Props) {
           {images.map((img, i) => (
             <button
               key={img.url}
-              onClick={() => setImageIndex(i)}
+              onClick={() => goTo(i)}
               aria-label={`Show image ${i + 1}`}
               aria-current={i === imageIndex}
               className={cn(
@@ -100,10 +110,55 @@ export function ProductView({ product, freeThreshold }: Props) {
             </button>
           ))}
         </div>
-        <div className="relative aspect-[4/5] overflow-hidden bg-stone">
-          {image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={image.url} src={image.url} alt={image.alt} className="size-full object-cover animate-fade-up [animation-duration:400ms]" />
+        <div className="relative aspect-[4/5] overflow-hidden bg-stone group/gallery">
+          {/* Swipe on phones, arrows on desktop; thumbnails jump to a slide. */}
+          <div
+            ref={slider}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const i = Math.round(el.scrollLeft / el.clientWidth);
+              if (i !== imageIndex) setImageIndex(i);
+            }}
+            className="flex size-full overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {images.map((img, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={img.url}
+                src={img.url}
+                alt={img.alt}
+                loading={i === 0 ? "eager" : "lazy"}
+                draggable={false}
+                className="size-full shrink-0 snap-center object-cover"
+              />
+            ))}
+          </div>
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => goTo(imageIndex - 1)}
+                disabled={imageIndex === 0}
+                aria-label="Previous image"
+                className="absolute left-3 top-1/2 -translate-y-1/2 size-10 grid place-items-center bg-paper/85 text-ink transition-opacity disabled:opacity-0 md:opacity-0 md:group-hover/gallery:opacity-100 md:disabled:group-hover/gallery:opacity-0"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => goTo(imageIndex + 1)}
+                disabled={imageIndex === images.length - 1}
+                aria-label="Next image"
+                className="absolute right-3 top-1/2 -translate-y-1/2 size-10 grid place-items-center bg-paper/85 text-ink transition-opacity disabled:opacity-0 md:opacity-0 md:group-hover/gallery:opacity-100 md:disabled:group-hover/gallery:opacity-0"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+              <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5 pointer-events-none">
+                {images.map((img, i) => (
+                  <span key={img.url} className={cn("h-[3px] transition-all", i === imageIndex ? "w-6 bg-paper" : "w-3 bg-paper/50")} />
+                ))}
+              </div>
+            </>
           )}
         </div>
       </div>

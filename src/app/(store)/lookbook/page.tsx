@@ -21,7 +21,7 @@ export default async function LookbookPage() {
 
   return (
     <>
-      <PageIntro eyebrow="Lookbook · Vol. 01" title={<>Timeless<br />elegance.</>} intro="Vintage inspiration, modern luxury — pieces that speak without saying too much. Hover any image to see it in colour; every piece can be shopped from its look." />
+      <PageIntro eyebrow="Lookbook · Vol. 01" title={<>Timeless<br />elegance.</>} intro="Vintage inspiration, modern luxury — pieces that speak without saying too much. Every piece can be shopped from its look." />
 
       <section className="container-x mt-16 grid md:grid-cols-[1.1fr_1fr] gap-8 items-end">
         <Reveal className="relative bg-stone aspect-[4/5] overflow-hidden group" >
