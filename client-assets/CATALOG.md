@@ -1,0 +1,15 @@
+# Client product list (staging)
+
+Photos and details from the client, collected one by one. Nothing here is on the
+site yet: when the list is complete, every product is prepared and added in one go.
+
+| # | Product | Price (₦) | For | Category | Sizes | Colours | Stock | Photos | Missing |
+|---|---------|-----------|-----|----------|-------|---------|-------|--------|---------|
+| 1 | NAVA | 27,000 | Men | Shirt (short-sleeve zip shirt) | ? | Black | ? | `products/01-nava/1-front.jpg`, `2-back.jpg` (gallery: slide between them) | sizes, stock, description |
+
+## Notes
+
+- 01 NAVA: both photos are Polaroid-style lifestyle shots outdoors. Plan: crop off the
+  white Polaroid frame and keep the outdoor background (a cut-out would lose the mood,
+  and the back view is too small to cut cleanly). Files are 720×1080, so originals
+  would look sharper if the client has them.
