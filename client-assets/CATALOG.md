@@ -9,6 +9,7 @@ site yet: when the list is complete, every product is prepared and added in one 
 | 2 | ARIS | 27,000 | Men | Shirt (short-sleeve camp-collar shirt, GHOST logo) | ? | White | ? | `products/02-aris/1-wall.webp`, `2-front.webp` (gallery) | sizes, stock, description |
 | 3 | MAEVA | 27,000 | Men | Shirt (short-sleeve camp-collar shirt, GHOST logo front, "Timeless Elegance" print back) | ? | Blue | ? | `products/03-maeva/1-front.jpg`, `2-back.jpg` (gallery) | sizes, stock, description |
 | 4 | AVALON | 27,000 | Men | Shirt (short-sleeve zip shirt, like NAVA) | ? | Plum / purple (name to confirm) | ? | `products/04-avalon/1-front.jpg` (one photo) | sizes, stock, description, colour name, more photos? |
+| 5 | ARIS Girlie | 24,000 | Women | Shirt (cropped short-sleeve camp-collar shirt, GHOST logo, blue/black ink artwork on front) | ? | White | ? | `products/05-aris-girlie/1-seated.webp`, `2-closeup.webp` (gallery) | sizes, stock, description |
 
 ## Notes
 
@@ -22,3 +23,5 @@ site yet: when the list is complete, every product is prepared and added in one 
   print. Same plan: crop the frame, keep the backgrounds.
 - 04 AVALON: one Polaroid photo, full-length walking shot in the palm field. The shirt
   is small in the frame, so crop tighter around the model for the product image.
+- 05 ARIS Girlie: women's cropped version of ARIS. Seated side shot + close-up of the
+  front artwork. Name kept exactly as the client wrote it ("ARIS Girlie").
