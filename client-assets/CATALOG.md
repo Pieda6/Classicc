@@ -8,6 +8,7 @@ site yet: when the list is complete, every product is prepared and added in one 
 | 1 | NAVA | 27,000 | Men | Shirt (short-sleeve zip shirt) | ? | Black | ? | `products/01-nava/1-front.jpg`, `2-back.jpg` (gallery: slide between them) | sizes, stock, description |
 | 2 | ARIS | 27,000 | Men | Shirt (short-sleeve camp-collar shirt, GHOST logo) | ? | White | ? | `products/02-aris/1-wall.webp`, `2-front.webp` (gallery) | sizes, stock, description |
 | 3 | MAEVA | 27,000 | Men | Shirt (short-sleeve camp-collar shirt, GHOST logo front, "Timeless Elegance" print back) | ? | Blue | ? | `products/03-maeva/1-front.jpg`, `2-back.jpg` (gallery) | sizes, stock, description |
+| 4 | AVALON | 27,000 | Men | Shirt (short-sleeve zip shirt, like NAVA) | ? | Plum / purple (name to confirm) | ? | `products/04-avalon/1-front.jpg` (one photo) | sizes, stock, description, colour name, more photos? |
 
 ## Notes
 
@@ -19,3 +20,5 @@ site yet: when the list is complete, every product is prepared and added in one 
   crop the frame, keep the backgrounds.
 - 03 MAEVA: Polaroid style, seated front view + back view showing the "Timeless Elegance"
   print. Same plan: crop the frame, keep the backgrounds.
+- 04 AVALON: one Polaroid photo, full-length walking shot in the palm field. The shirt
+  is small in the frame, so crop tighter around the model for the product image.
