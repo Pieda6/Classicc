@@ -214,6 +214,11 @@ function Seal({ className }: { className?: string }) {
 
 /* ------------------------------------------------------------------ 03 pieces (horizontal) */
 
+/** A photo that fails to load leaves the plain stone tile, never a broken-image icon. */
+const hideBroken = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  e.currentTarget.style.visibility = "hidden";
+};
+
 export type Piece = { slug: string; name: string; price: number; image: string | null; hover: string | null; category: string | null };
 
 export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
@@ -278,7 +283,7 @@ export function Pieces({ pieces, total }: { pieces: Piece[]; total: number }) {
               <div className="relative aspect-[4/5] overflow-hidden bg-stone">
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.image} alt={p.name} loading="lazy" className="absolute inset-0 size-full object-cover bw-img group-hover:scale-[1.04]" />
+                  <img src={p.image} alt="" loading="lazy" onError={hideBroken} className="absolute inset-0 size-full object-cover bw-img group-hover:scale-[1.04]" />
                 )}
                 <span className="absolute left-0 top-0 bg-clay text-paper text-[0.7rem] font-semibold tracking-[0.14em] px-2.5 py-1.5">{String(i + 1).padStart(2, "0")}</span>
               </div>
@@ -536,7 +541,7 @@ export function LookbookStrip({ images }: { images: string[] }) {
             style={{ transform: `translate3d(0, calc((0.5 - var(--p, 0)) * ${speeds[i]}px), 0)` }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt="" loading="lazy" className={cn("absolute inset-0 size-full bw-img group-hover:scale-[1.03]", src.includes("hero-model") ? "object-contain object-bottom" : "object-cover")} />
+            <img src={src} alt="" loading="lazy" onError={hideBroken} className={cn("absolute inset-0 size-full bw-img group-hover:scale-[1.03]", src.includes("hero-model") ? "object-contain object-bottom" : "object-cover")} />
             <span className="absolute left-3 bottom-3 eyebrow bg-paper px-2.5 py-1">Look {String(i + 1).padStart(2, "0")}</span>
           </Link>
         ))}
