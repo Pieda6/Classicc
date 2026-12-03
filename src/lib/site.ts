@@ -1,19 +1,19 @@
 export const site = {
   name: "CLASSICCC",
-  tagline: "Move in silence. Leave a lasting impression.",
+  tagline: "Move in silence. Let your presence speak.",
   url:
     process.env.NEXT_PUBLIC_SITE_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
-  email: process.env.NEXT_PUBLIC_STORE_EMAIL || "hello@classicc.com",
-  phone: process.env.NEXT_PUBLIC_STORE_PHONE || "+234 800 000 0000",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "2348000000000",
-  address:
-    process.env.NEXT_PUBLIC_STORE_ADDRESS || "12 Admiralty Way, Lekki Phase 1, Lagos, Nigeria",
-  hours: "Mon – Sat, 9:00am – 6:00pm",
+  email: process.env.NEXT_PUBLIC_STORE_EMAIL || "classicccghost@gmail.com",
+  phone: process.env.NEXT_PUBLIC_STORE_PHONE || "+234 915 894 9150",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "2349158949150",
+  // Not provided yet: anything left empty is simply not shown on the site.
+  address: process.env.NEXT_PUBLIC_STORE_ADDRESS || "",
+  hours: process.env.NEXT_PUBLIC_STORE_HOURS || "",
   socials: {
-    instagram: process.env.NEXT_PUBLIC_INSTAGRAM || "https://instagram.com/classicc",
-    tiktok: process.env.NEXT_PUBLIC_TIKTOK || "https://tiktok.com/@classicc",
-    x: process.env.NEXT_PUBLIC_X || "https://x.com/classicc",
+    instagram: process.env.NEXT_PUBLIC_INSTAGRAM || "",
+    tiktok: process.env.NEXT_PUBLIC_TIKTOK || "",
+    x: process.env.NEXT_PUBLIC_X || "",
   },
 };
 

@@ -53,7 +53,7 @@ function layout(title: string, body: string) {
       ${body}
     </td></tr>
     <tr><td style="padding:20px 32px;border-top:1px solid #DAD6CC;font-size:12px;color:#6B6862">
-      ${escape(site.name)} · ${escape(site.address)} · ${escape(site.email)}
+      ${[site.name, site.address, site.email].filter(Boolean).map(escape).join(" · ")}
     </td></tr>
   </table></td></tr></table></body></html>`;
 }
@@ -113,7 +113,7 @@ export async function sendOrderConfirmation(order: OrderForEmail) {
   ].join("\n");
   await sendMail({ to: order.email, subject: `Order confirmed — ${order.orderNumber}`, html, text });
 
-  const notify = process.env.STORE_NOTIFY_EMAIL;
+  const notify = process.env.STORE_NOTIFY_EMAIL || site.email;
   if (notify) {
     await sendMail({
       to: notify,

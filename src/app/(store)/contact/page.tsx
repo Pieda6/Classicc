@@ -11,7 +11,12 @@ export default function ContactPage() {
     { icon: Phone, label: "Phone", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` },
     { icon: MapPin, label: "Studio", value: site.address, href: `https://maps.google.com/?q=${encodeURIComponent(site.address)}` },
     { icon: Clock, label: "Hours", value: site.hours },
-  ];
+  ].filter((d) => d.value);
+  const socials = [
+    ["Instagram", site.socials.instagram],
+    ["TikTok", site.socials.tiktok],
+    ["X (Twitter)", site.socials.x],
+  ].filter(([, href]) => href);
   return (
     <div className="container-x pt-10 md:pt-16">
       <p className="eyebrow text-muted">Contact</p>
@@ -22,7 +27,7 @@ export default function ContactPage() {
           <a href={whatsappLink()} target="_blank" rel="noreferrer" className="block bg-ink text-paper p-8 group">
             <MessageCircle size={30} strokeWidth={1.4} />
             <p className="mt-6 font-display text-2xl font-semibold">WhatsApp support</p>
-            <p className="mt-2 text-paper/75 text-sm">The fastest way to reach us — sizing advice, order updates and returns. Typical reply in under an hour during opening hours.</p>
+            <p className="mt-2 text-paper/75 text-sm">The fastest way to reach us — sizing advice, order updates and anything else. Message us on {site.phone.replace("+234 ", "0")}.</p>
             <span className="mt-6 btn bg-paper text-ink group-hover:bg-stone">Start a chat</span>
           </a>
           <div className="card p-8 space-y-5">
@@ -36,14 +41,16 @@ export default function ContactPage() {
               </div>
             ))}
           </div>
-          <div className="card p-8">
-            <p className="font-semibold text-sm">Follow us</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <a href={site.socials.instagram} target="_blank" rel="noreferrer" className="chip">Instagram</a>
-              <a href={site.socials.tiktok} target="_blank" rel="noreferrer" className="chip">TikTok</a>
-              <a href={site.socials.x} target="_blank" rel="noreferrer" className="chip">X (Twitter)</a>
+          {socials.length > 0 && (
+            <div className="card p-8">
+              <p className="font-semibold text-sm">Follow us</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {socials.map(([label, href]) => (
+                  <a key={label} href={href} target="_blank" rel="noreferrer" className="chip">{label}</a>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
         <div className="card p-6 md:p-10">
           <h2 className="font-display text-2xl font-semibold">Send us a message</h2>

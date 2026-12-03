@@ -14,7 +14,7 @@ const POLICIES = {
   cookies: "Cookie policy",
   terms: "Terms & conditions",
   delivery: "Delivery information",
-  returns: "Returns & exchanges",
+  returns: "Refund policy",
 } as const;
 type Slug = keyof typeof POLICIES;
 
@@ -59,7 +59,7 @@ async function Delivery() {
   ]);
   return (
     <>
-      <p>We deliver across Nigeria with trusted courier partners. Orders placed before 12pm (Mon–Fri) are dispatched the same day; later orders ship the next business day.</p>
+      <p>We deliver to all 36 states and the FCT. Local orders arrive in <strong>1–5 working days</strong>; delivery anywhere else in Nigeria takes <strong>1–7 working days</strong>.</p>
       <h2>Delivery locations & fees</h2>
       <div className="not-prose overflow-x-auto mt-4">
         <table className="w-full text-sm">
@@ -89,7 +89,7 @@ async function Delivery() {
       <h2>Tracking your order</h2>
       <p>You&apos;ll receive an email when your order is confirmed and again when it ships. You can follow its status at any time from <Link href="/account">My Account</Link>, or on the <Link href="/track">order tracking page</Link> with your order number and email.</p>
       <h2>Failed deliveries</h2>
-      <p>Our courier will call before delivery. If a delivery fails twice, the parcel returns to our studio and we&apos;ll contact you to rearrange; a second delivery fee may apply.</p>
+      <p>Our courier will call before delivery, so please make sure your phone number is correct. If a delivery can&apos;t be completed, we&apos;ll contact you to rearrange it.</p>
     </>
   );
 }
@@ -97,25 +97,12 @@ async function Delivery() {
 function Returns() {
   return (
     <>
-      <p>We want you to love what you ordered. If something isn&apos;t right, you can return it within <strong>7 days of delivery</strong>.</p>
-      <h2>Eligibility</h2>
-      <ul>
-        <li>Items must be unworn, unwashed and in their original condition with tags attached.</li>
-        <li>Underwear, socks, and items marked final sale cannot be returned for hygiene reasons.</li>
-        <li>Proof of purchase (your order number) is required.</li>
-      </ul>
-      <h2>How to return</h2>
-      <ul>
-        <li>Contact us via WhatsApp or email with your order number and the item(s) you&apos;d like to return.</li>
-        <li>We&apos;ll arrange a pickup (Lagos) or share our studio address for drop-off or courier.</li>
-        <li>Once received and inspected, we&apos;ll confirm your refund or exchange within 3 business days.</li>
-      </ul>
-      <h2>Refunds</h2>
-      <p>Approved refunds are issued to your original payment method via Paystack and usually reflect within 5–10 business days depending on your bank. Original delivery fees are non-refundable unless the item was faulty or we sent the wrong item.</p>
-      <h2>Exchanges</h2>
-      <p>Need a different size? We&apos;ll happily exchange subject to availability — we cover the delivery cost of the replacement for your first exchange.</p>
-      <h2>Faulty items</h2>
-      <p>If your item arrives damaged or faulty, let us know within 48 hours with photos and we&apos;ll replace or refund it in full, including delivery.</p>
+      <p className="!text-ink !text-base"><strong>All sales are final. {site.name} does not offer refunds.</strong></p>
+      <p>Please choose carefully before you order. Our <Link href="/size-guide">size guide</Link> has full measurements, and we&apos;re happy to help with sizing or any question on <a href={whatsappLink()}>WhatsApp</a> before you buy.</p>
+      <h2>If something is wrong with your order</h2>
+      <p>If your parcel arrives damaged, or you receive an item you didn&apos;t order, contact us as soon as possible by <a href={`mailto:${site.email}`}>email</a> or <a href={whatsappLink()}>WhatsApp</a> with your order number and photos, and we&apos;ll look into it with you.</p>
+      <h2>Cancelled orders</h2>
+      <p>If we ever have to cancel your order — for example because an item is no longer available — you&apos;ll be refunded in full to your original payment method.</p>
     </>
   );
 }
@@ -143,7 +130,7 @@ function Privacy() {
       <ul>
         <li>To create and secure your account.</li>
         <li>To take payment, prepare, deliver and support your orders.</li>
-        <li>To answer your questions and handle returns.</li>
+        <li>To answer your questions and help with any problem with an order.</li>
         <li>To send newsletters — only if you opted in. Every email has an unsubscribe link.</li>
         <li>To keep the website safe and working properly.</li>
       </ul>
@@ -232,6 +219,8 @@ function Terms() {
       <p>We make every effort to display colours and details accurately, but slight variations may occur depending on your screen.</p>
       <h2>Accounts</h2>
       <p>You need a free account to browse and shop. You must be 18 or older, give accurate details, and keep your password confidential. Let us know immediately if you suspect unauthorised use of your account. We may suspend accounts used for fraud or abuse.</p>
+      <h2>Refunds</h2>
+      <p>All sales are final and we do not offer refunds, except where we cancel an order. See our <Link href="/policies/returns">refund policy</Link>.</p>
       <h2>Discount codes</h2>
       <p>Codes have the conditions shown when they are issued (minimum spend, dates, number of uses). One code per order. Codes have no cash value and cannot be applied after an order is paid.</p>
       <h2>Delivery</h2>

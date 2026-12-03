@@ -37,12 +37,13 @@ export function WhatsAppIcon({ size = 22, className }: IconProps) {
   );
 }
 
+/** Only the accounts that have been set are shown; WhatsApp is always there. */
 export const SOCIALS = [
   { label: "Instagram", href: site.socials.instagram, Icon: InstagramIcon },
   { label: "X", href: site.socials.x, Icon: XIcon },
   { label: "TikTok", href: site.socials.tiktok, Icon: TikTokIcon },
   { label: "WhatsApp", href: whatsappLink(), Icon: WhatsAppIcon },
-];
+].filter((s) => s.href);
 
 /** Vertical icon rail pinned to the right edge on large screens. */
 export function SocialRail({ className }: { className?: string }) {

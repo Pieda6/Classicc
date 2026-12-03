@@ -191,11 +191,11 @@ export function ProductView({ product, freeThreshold }: Props) {
 
         <div className="mt-9 border-t border-ink/25 divide-y divide-ink/25 border-b max-w-xl">
           <Accordion title="Delivery">
-            Delivered nationwide in 1–5 business days depending on your location. Delivery fees are calculated at checkout
+            1–5 working days locally, 1–7 working days anywhere else in Nigeria. Delivery fees are calculated at checkout
             {freeThreshold > 0 ? ` — free on orders above ${formatMoney(freeThreshold)}.` : "."}
           </Accordion>
-          <Accordion title="Returns & refunds">
-            Unworn items with tags attached can be returned within 7 days of delivery. See our returns policy for details.
+          <Accordion title="Refunds">
+            All sales are final — we don&apos;t offer refunds. Please check the size guide, or ask us on WhatsApp, before you order.
           </Accordion>
           <a href={whatsappLink(`Hi CLASSICCC, I have a question about the ${product.name}`)} target="_blank" rel="noreferrer" className="flex items-center gap-3 py-5 text-[0.74rem] font-semibold tracking-[0.16em] uppercase hover:opacity-60">
             <MessageCircle size={20} strokeWidth={2} /> Questions? Chat with us on WhatsApp

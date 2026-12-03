@@ -234,7 +234,7 @@ async function main() {
   const adminPassword = process.env.ADMIN_PASSWORD || "ChangeMe123!";
 
   // Anyone listed in ADMIN_EMAILS who already has an account becomes an admin.
-  const listed = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const listed = ["classicccghost@gmail.com", ...(process.env.ADMIN_EMAILS ?? "").split(",")].map((e) => e.trim().toLowerCase()).filter(Boolean);
   if (listed.length) await prisma.user.updateMany({ where: { email: { in: listed } }, data: { role: "ADMIN" } });
 
   // This script runs on every deploy, so it only fills an empty database and

@@ -171,7 +171,7 @@ export function HeroWordmark() {
 /* ------------------------------------------------------------------ 02 manifesto */
 
 const MANIFESTO =
-  "Born from a vision beyond trends, CLASSICCC blends vintage inspiration with modern luxury — creating pieces that speak without saying too much.";
+  "We don't believe in dressing to be noticed. We believe in dressing with a presence that cannot be ignored.";
 
 export function Manifesto() {
   const ref = useScrollVar<HTMLElement>();
@@ -185,7 +185,7 @@ export function Manifesto() {
         </div>
         <p className="font-display font-medium uppercase leading-[1.02] text-[1.9rem] sm:text-4xl lg:text-[3.3rem] max-w-[20ch] lg:max-w-[26ch]">
           {words.map((w, i) => (
-            <span key={i} className={w.startsWith("CLASSICCC") ? "text-ember" : undefined} style={{ "--i": i, opacity: "clamp(0.16, calc((var(--p, 0) - 0.05) / 0.8 * var(--n) - var(--i) + 1), 1)" } as CSSProperties}>
+            <span key={i} className={w.startsWith("presence") ? "text-ember" : undefined} style={{ "--i": i, opacity: "clamp(0.16, calc((var(--p, 0) - 0.05) / 0.8 * var(--n) - var(--i) + 1), 1)" } as CSSProperties}>
               {w}{" "}
             </span>
           ))}
@@ -203,7 +203,7 @@ function Seal({ className }: { className?: string }) {
       <defs><path id="seal-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
       <g style={{ transform: "rotate(calc(var(--p, 0) * 540deg))", transformOrigin: "100px 100px" }}>
         <text fill="currentColor" style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 17, letterSpacing: 5.2 }}>
-          <textPath href="#seal-circle">MOVE IN SILENCE • LEAVE A LASTING IMPRESSION • </textPath>
+          <textPath href="#seal-circle">MOVE IN SILENCE • LET YOUR PRESENCE SPEAK • </textPath>
         </text>
       </g>
       <circle cx="100" cy="100" r="30" fill="none" stroke="currentColor" strokeWidth="1" />
@@ -398,12 +398,12 @@ export function Ghost() {
             transform: "translateX(-50%) translateY(calc((1 - clamp(0, (var(--p, 0) - 0.1) / 0.5, 1)) * 40px))",
           }}
         />
-        <div className="absolute inset-x-0 top-10 md:top-14 container-x eyebrow text-paper/50"><span className="text-ember">05</span> — At its heart</div>
+        <div className="absolute inset-x-0 top-10 md:top-14 container-x eyebrow text-paper/50"><span className="text-ember">05</span> — Behind CLASSICCC</div>
         <div className="absolute left-4 md:left-10 xl:left-[4.5rem] bottom-24 max-w-md" style={{ opacity: "clamp(0, (var(--p, 0) - 0.3) / 0.2, 1)", transform: "translateY(calc((1 - clamp(0, (var(--p, 0) - 0.3) / 0.2, 1)) * 30px))" }}>
-          <p className="font-display text-3xl md:text-5xl font-semibold leading-[0.98]">A symbol of quiet presence, individuality and mystery.</p>
+          <p className="font-display text-3xl md:text-5xl font-semibold leading-[0.98]">Presence doesn&apos;t always need an introduction.</p>
         </div>
         <div className="absolute right-4 md:right-16 bottom-24 max-w-xs text-right" style={{ opacity: "clamp(0, (var(--p, 0) - 0.45) / 0.2, 1)" }}>
-          <p className="text-[0.88rem] font-light leading-[1.9] tracking-[0.08em] text-paper/70">For those who move differently, stand apart, and let their presence speak.</p>
+          <p className="text-[0.88rem] font-light leading-[1.9] tracking-[0.08em] text-paper/70">Mystery, individuality and quiet confidence — leaving an impression without seeking attention, standing apart without demanding recognition.</p>
           <Link href="/about" className="mt-5 inline-block link-underline text-paper">Read the story</Link>
         </div>
         <div className="absolute left-4 md:left-10 xl:left-[4.5rem] bottom-8"><ChapterMark n="05" title="Ghost" tone="light" /></div>
@@ -508,7 +508,7 @@ export function LookbookStrip({ images }: { images: string[] }) {
       io.disconnect();
     };
   }, []);
-  const words = "TIMELESS ELEGANCE ✦ MOVE IN SILENCE ✦ LEAVE A LASTING IMPRESSION ✦ ";
+  const words = "TIMELESS ELEGANCE ✦ MOVE IN SILENCE ✦ LET YOUR PRESENCE SPEAK ✦ ";
   return (
     <section ref={ref} id="lookbook" data-tone="light" className="relative bg-paper pb-24">
       <div className="bg-clay text-paper py-5 md:py-7 overflow-hidden whitespace-nowrap" aria-hidden>
@@ -553,12 +553,12 @@ export function Finale() {
     <section id="finale" data-tone="dark" className="relative bg-ink text-paper pt-20 md:pt-28 overflow-hidden">
       <div className="container-x grid md:grid-cols-[1.2fr_1fr] gap-12 items-end">
         <Reveal>
-          <p className="eyebrow text-paper/50"><span className="text-ember">08</span> — Leave a lasting impression</p>
+          <p className="eyebrow text-paper/50"><span className="text-ember">08</span> — Let your presence speak</p>
           <h2 className="mt-5 font-display text-5xl md:text-[5.5rem] font-semibold leading-[0.9]">Move in<br />silence<span className="text-ember">.</span></h2>
         </Reveal>
         <Reveal delay={120} className="space-y-6">
           <p className="text-[0.9rem] font-light leading-[1.9] tracking-[0.08em] text-paper/70 max-w-md">
-            Delivery to all 36 states and the FCT. Easy 7-day returns. Secure payment with Paystack. Your information is never shared.
+            CLASSICCC exists for those who appreciate more than fashion — those who understand that true style is a reflection of character.
           </p>
           <div className="flex flex-wrap gap-3">
             <Magnetic><Link href="/shop" className="btn btn-clay hover:bg-ember hover:border-ember">Shop the collection</Link></Magnetic>
@@ -568,8 +568,8 @@ export function Finale() {
       </div>
       <div className="container-x mt-16 grid grid-cols-2 md:grid-cols-4 border-t border-paper/15">
         {[
-          ["Nationwide", "36 states + FCT"],
-          ["7-day returns", "Unworn, with tags"],
+          ["Nationwide", "1–7 working days, 36 states + FCT"],
+          ["Every detail", "Every piece carries intention"],
           ["Secure payment", "Paystack · card, transfer, USSD"],
           ["Private by design", "We never share your data"],
         ].map(([t, c]) => (

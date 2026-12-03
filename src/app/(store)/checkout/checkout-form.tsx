@@ -257,7 +257,7 @@ export function CheckoutForm({
           </button>
           <p className="mt-4 text-xs text-muted text-center">
             By placing your order you agree to our <Link href="/policies/terms" className="underline">terms</Link> and{" "}
-            <Link href="/policies/returns" className="underline">returns policy</Link>.
+            <Link href="/policies/returns" className="underline">refund policy</Link> (all sales are final).
           </p>
         </aside>
       </form>

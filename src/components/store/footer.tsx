@@ -24,7 +24,7 @@ const cols = [
       ["/size-guide", "Size guide"],
       ["/track", "Track an order"],
       ["/policies/delivery", "Delivery"],
-      ["/policies/returns", "Returns & exchanges"],
+      ["/policies/returns", "Refund policy"],
       ["/care", "Garment care"],
       ["/contact", "Contact us"],
     ],
@@ -47,7 +47,7 @@ export function Footer({ categories = [] }: { categories?: NavCategory[] }) {
     <footer className="bg-paper border-t border-ink/10 mt-24 pb-20 md:pb-0 overflow-hidden">
       <div className="container-x pt-16 pb-12 grid gap-10 md:grid-cols-[1.2fr_1fr] items-end border-b border-ink/15">
         <div>
-          <p className="eyebrow text-muted">Leave a lasting impression</p>
+          <p className="eyebrow text-muted">Let your presence speak</p>
           <p className="mt-3 font-display text-4xl md:text-5xl font-semibold leading-[0.95]">Join the silence.</p>
         </div>
         <NewsletterForm source="footer" />
@@ -57,7 +57,7 @@ export function Footer({ categories = [] }: { categories?: NavCategory[] }) {
           <p className="font-display text-4xl font-semibold tracking-[0.06em]">CLASSICCC</p>
           <p className="mt-4 text-sm text-muted max-w-xs leading-relaxed tracking-[0.06em]">{site.tagline}</p>
           <div className="mt-6 space-y-1 text-[0.82rem] text-muted">
-            <p>{site.address}</p>
+            {site.address && <p>{site.address}</p>}
             <p>
               <a href={`mailto:${site.email}`} className="hover:text-ink">{site.email}</a> ·{" "}
               <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hover:text-ink">{site.phone}</a>

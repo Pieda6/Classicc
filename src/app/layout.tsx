@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} — Timeless Elegance`, template: `%s · ${site.name}` },
   description:
-    "CLASSICCC blends vintage inspiration with modern luxury — pieces that speak without saying too much. Move in silence. Leave a lasting impression.",
+    "CLASSICCC is an expression of identity, confidence and individuality — timeless elegance, vintage influence and modern expression. Move in silence. Let your presence speak.",
   openGraph: { siteName: site.name, type: "website" },
 };
 
