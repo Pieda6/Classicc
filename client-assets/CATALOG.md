@@ -36,3 +36,9 @@ placeholders: the client should correct sizes and stock in Admin → Products.
 - 07 MAEVA Girlie: women's version of MAEVA. Close-up of the front logo + back view with
   the arched "ELEGANTIA AETERNA" print. Consider showing the back photo first: it shows
   more of the shirt than the close-up.
+
+## Campaign photos
+
+- `campaign/women-group.webp`: four women in NAVA/MAEVA/ARIS/AVALON Girlie. Frame cropped,
+  light contrast/colour lift, saved as `public/brand/women-campaign.webp`. Used as the
+  Women page banner ("The Girlie edit") and the Women door on the home page.

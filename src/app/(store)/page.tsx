@@ -44,7 +44,7 @@ export default async function HomePage() {
   }));
   const door = (label: string, href: string, d: { r: { images: { url: string }[] }[]; n: number }): Door => ({ label, href, count: d.n, image: d.r[0]?.images[0]?.url ?? null });
   const doors = [
-    door("Women", "/shop?gender=WOMEN", women),
+    { ...door("Women", "/shop?gender=WOMEN", women), image: "/brand/women-campaign.webp" },
     door("Men", "/shop?gender=MEN", men),
     door("Footwear", "/shop?group=footwear", footwear),
     door("Accessories", "/shop?group=accessories", accessories),

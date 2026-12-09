@@ -7,6 +7,7 @@ import { cardInclude, icontains, toCard } from "@/lib/catalog";
 import { GROUP_LABEL, sortSizes } from "@/lib/constants";
 import { toMinor } from "@/lib/money";
 import { ProductCard } from "@/components/store/product-card";
+import { CampaignBanner } from "@/components/store/campaign-banner";
 
 export const metadata: Metadata = { title: "Shop" };
 export const dynamic = "force-dynamic";
@@ -65,7 +66,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     ...(Object.keys(price).length && { price }),
   };
 
-  const [products, total, categories, facets] = await Promise.all([
+  // The women's campaign photo opens the plain Women page (not filtered or searched views).
+  const womenCampaign = gender === "WOMEN" && !q && !category && !featured && !sale && !GROUP_LABEL[group] && page === 1;
+
+  const [products, total, categories, facets, campaignPieces] = await Promise.all([
     prisma.product.findMany({
       where,
       include: cardInclude,
@@ -79,6 +83,14 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       where: { product: base },
       select: { size: true, color: true, colorHex: true },
     }),
+    womenCampaign
+      ? prisma.product.findMany({
+          where: { active: true, gender: "WOMEN" },
+          select: { slug: true, name: true, price: true },
+          orderBy: { createdAt: "desc" },
+          take: 4,
+        })
+      : [],
   ]);
 
   const allSizes = sortSizes([...new Set(facets.map((f) => f.size))]);
@@ -165,6 +177,17 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           <button className="btn btn-dark !py-2.5 !px-5 -mr-3">Search</button>
         </form>
       </div>
+
+      {womenCampaign && (
+        <CampaignBanner
+          eyebrow="Women · The Girlie edit"
+          title="The Girlie edit."
+          intro="The CLASSICCC shirts, cut for her: black, blue, white and plum."
+          image="/brand/women-campaign.webp"
+          alt="Four women wearing NAVA Girlie, MAEVA Girlie, ARIS Girlie and AVALON Girlie"
+          pieces={campaignPieces}
+        />
+      )}
 
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
         <div>
