@@ -16,6 +16,7 @@ placeholders: the client should correct sizes and stock in Admin → Products.
 | 7 | MAEVA Girlie | 24,000 | Women | Shirt (short-sleeve camp-collar shirt, GHOST logo front, "ELEGANTIA AETERNA" arched print back) | ? | Blue | ? | `products/07-maeva-girlie/1-closeup.jpg`, `2-back.jpg` (gallery) | sizes, stock, description |
 | 8 | AVALON Girlie | 24,000 | Women | Shirt (cropped short-sleeve zip shirt, like AVALON) | ? | Plum | ? | `products/08-avalon-girlie/1-front.jpg`, `2-pose.jpg` (gallery) | sizes, stock, description |
 | 9 | CLASSICCC FLOWY | 35,000 | Unisex (men and women, confirmed) | Long-sleeve tee ("Beyond The Ordinary" front, CLASSICCC patch on sleeve) | ? | Brown | ? | `products/09-flowy/1-thumbnail.webp` (thumbnail), `2-pair-full.webp`, `3-two-women-indoor.webp`, `4-pair-indoor.webp`, `5-two-women-closeup.webp` | sizes, stock, description, colours (client to confirm) |
+| 10 | The ESSENCE SET (Tee & Joggers) | 58,000 | ? (both models are men) | Co-ord set: white ringer tee with navy trim and CLASSICCC arched print + navy joggers with the CCC logo | ? | White tee / navy joggers | ? | `products/10-essence-set/1-thumbnail.webp` (thumbnail; more photos may follow) | men/women/both, sizes, stock, description, sold only as a set? |
 
 ## Notes
 
@@ -50,3 +51,4 @@ placeholders: the client should correct sizes and stock in Admin → Products.
   Decision: one Unisex listing shown under Men and Women (shared stock), all photos in
   one gallery. Photos 4 (pair indoors, gold frames) and 5 (two women, close-up of print;
   very dark) added later. FLOWY photo set complete; colours still to confirm with the client.
+- 10 ESSENCE SET: indoor shot by the shelves, 9:16, no frame. Category: Co-ord Sets.
