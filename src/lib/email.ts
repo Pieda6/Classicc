@@ -9,14 +9,14 @@ type Mail = { to: string; subject: string; html: string; text: string; replyTo?:
 let transporter: nodemailer.Transporter | null = null;
 
 function getTransporter() {
-  if (!process.env.SMTP_HOST) return null;
+  if (!emailConfigured()) return null;
   if (!transporter) {
     const port = Number(process.env.SMTP_PORT || 587);
     transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port,
       secure: port === 465,
-      auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+      auth: { user: process.env.SMTP_USER!, pass: (process.env.SMTP_PASS ?? "").replace(/\s+/g, "") },
     });
   }
   return transporter;
@@ -124,8 +124,9 @@ export function paymentAlertRecipients() {
     .filter(Boolean);
 }
 
+/** Email sends only once the server, the account and its password (a Gmail app password) are all set. */
 export function emailConfigured() {
-  return Boolean(process.env.SMTP_HOST);
+  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 }
 
 /** Sent to the store only after Paystack has confirmed the money was received. */
