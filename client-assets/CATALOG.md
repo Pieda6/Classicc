@@ -47,3 +47,5 @@ placeholders: the client should correct sizes and stock in Admin → Products.
   9:16 with no Polaroid frame; crop to 4:5 for the shop card. Client calls it the thumbnail.
   Photo 2: full-length pair against the red wall. Photo 3: two women indoors, very dark;
   needs brightening, and shows the sleeve patch close up ("CLASSICCC — EST. 2026").
+  Decision: one Unisex listing shown under Men and Women (shared stock), all 3 photos in
+  one gallery. FLOWY photo set complete; colours still to confirm with the client.
