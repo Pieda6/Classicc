@@ -74,3 +74,5 @@ placeholders: the client should correct sizes and stock in Admin → Products.
   bench, her on the chair; air-con and ceiling light at the top: crop tight).
   CLIENT: keep the Longsleeves photos as shot (dark), no brightening. Only trimmed to 4:5,
   saved lossless. Photo 4 (front view of all three, red wall) added as the second slide.
+  CLIENT: removed the two indoor photos (back close-up, indoor trio). Gallery on the site:
+  1-trio (backs) then 4-trio-front. Originals of the indoor ones stay in this folder.
