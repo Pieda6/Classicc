@@ -15,6 +15,7 @@ placeholders: the client should correct sizes and stock in Admin → Products.
 | 6 | NAVA Girlie | 24,000 | Women | Shirt (cropped short-sleeve zip shirt, GHOST logo, portrait artwork on front) | ? | Black | ? | `products/06-nava-girlie/1-front.webp`, `2-pair.webp` (gallery) | sizes, stock, description |
 | 7 | MAEVA Girlie | 24,000 | Women | Shirt (short-sleeve camp-collar shirt, GHOST logo front, "ELEGANTIA AETERNA" arched print back) | ? | Blue | ? | `products/07-maeva-girlie/1-closeup.jpg`, `2-back.jpg` (gallery) | sizes, stock, description |
 | 8 | AVALON Girlie | 24,000 | Women | Shirt (cropped short-sleeve zip shirt, like AVALON) | ? | Plum | ? | `products/08-avalon-girlie/1-front.jpg`, `2-pose.jpg` (gallery) | sizes, stock, description |
+| 9 | CLASSICCC FLOWY | 35,000 | Unisex (worn by him and her) | Long-sleeve tee ("Beyond The Ordinary" front, CLASSICCC patch on sleeve) | ? | Brown | ? | `products/09-flowy/1-thumbnail.webp` (thumbnail; more photos coming) | sizes, stock, description, rest of photos |
 
 ## Notes
 
@@ -42,3 +43,5 @@ placeholders: the client should correct sizes and stock in Admin → Products.
 - `campaign/women-group.webp`: four women in NAVA/MAEVA/ARIS/AVALON Girlie. Frame cropped,
   light contrast/colour lift, saved as `public/brand/women-campaign.webp`. Used as the
   Women page banner ("The Girlie edit") and the Women door on the home page.
+- 09 CLASSICCC FLOWY: new line-up, first of the second batch (not yet on the site). Photo is
+  9:16 with no Polaroid frame; crop to 4:5 for the shop card. Client calls it the thumbnail.
