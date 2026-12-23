@@ -19,7 +19,7 @@ placeholders: the client should correct sizes and stock in Admin → Products.
 | 10 | The ESSENCE SET (Tee & Joggers) | 58,000 | ? (both models are men) | Co-ord set: white ringer tee with navy trim and CLASSICCC "DAL. 26" arched chest print + navy joggers with the CCC logo | ? | White tee / navy joggers | ? | `products/10-essence-set/1-thumbnail.webp` (thumbnail), `2-solo-full.webp`, `3-pair-full.webp`, `4-pair-side.webp` | men/women/both, sizes, stock, description, sold only as a set? |
 | 11 | Essence Tee | 26,000 | Unisex (cream photos show him and her) | T-shirt: ringer tee with navy trim and "CLASSICCC DAL. 26" arched chest print (the tee from the ESSENCE SET, sold alone) | ? | Cream, White (two colour options) | ? | `products/11-essence-tee/1-white.webp` (White), `2-cream-pair-full.webp`, `3-cream-pair-closeup.webp` (Cream) | sizes, stock, description |
 | 12 | Essence Longsleeves | 40,000 | Unisex (two men, one woman) | Shirt: brown pinstripe long-sleeve button shirt, "Classiccc" script on chest, "Classiccc / Timeless elegance / Essence" embroidered on the back | ? | Brown pinstripe | ? | `products/12-essence-longsleeves/1-trio.webp`, `2-trio-indoor.webp`, `3-back-closeup.webp` | sizes, stock, description |
-| 13 | H/E | 33,000 | Unisex (man and woman) | T-shirt: black tee, red CLASSICCC on the front; back has "HOPE OVER ELEGANCE", a white chess king and a red text block | ? | Black | ? | `products/13-h-e/1-pair.webp` | sizes, stock, description; is "H/E" short for Hope Over Elegance, and should the site show the full name? |
+| 13 | H/E | 33,000 | Unisex (man and woman) | T-shirt: black tee, red CLASSICCC on the front; back has "HOPE OVER ELEGANCE", a white chess king and a red text block | ? | Black | ? | `products/13-h-e/1-pair.webp`, `2-pair-front.webp`, `3-pair-room.webp` | sizes, stock, description; is "H/E" short for Hope Over Elegance, and should the site show the full name? |
 
 ## Notes
 
@@ -70,3 +70,5 @@ placeholders: the client should correct sizes and stock in Admin → Products.
   outdoors: ASK CLIENT whether that is the same brown or a second (black) colourway.
 - 13 H/E: low-angle indoor shot (chess board, record player); his back, her front.
   Ceiling and light flare fill the top third: crop it away. Category: T-Shirts.
+  Photos 2-3: front view on both (by the bamboo blind), and a wide room shot (him on the
+  bench, her on the chair; air-con and ceiling light at the top: crop tight).
