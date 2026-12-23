@@ -11,6 +11,7 @@ import { sendPasswordReset, sendWelcome } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { site } from "@/lib/site";
 import { isAdminEmail } from "@/lib/admins";
+import { hasLiveCode, isDisposableEmail, issueEmailCode, verificationEnabled } from "@/lib/verification";
 
 export type FormState = { error?: string; success?: string; fieldErrors?: Record<string, string> } | undefined;
 
@@ -58,13 +59,33 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
     user.role = "ADMIN";
   }
   await createSession(user);
-  redirect(safeNext(formData.get("next"), user.role === "ADMIN" ? "/admin" : "/account"));
+  const next = safeNext(formData.get("next"), user.role === "ADMIN" ? "/admin" : "/account");
+  if (!user.emailVerifiedAt && verificationEnabled()) {
+    if (!(await hasLiveCode(user.id))) await issueEmailCode(user, { force: true });
+    redirect(`/verify-email?next=${encodeURIComponent(next)}`);
+  }
+  redirect(next);
 }
 
 export async function register(_: FormState, formData: FormData): Promise<FormState> {
   const schema = z.object({
-    name: z.string().trim().min(2, "Enter your name").max(80),
-    email: z.string().trim().toLowerCase().email("Enter a valid email"),
+    name: z
+      .string()
+      .transform((n) => n.trim().replace(/\s+/g, " "))
+      .pipe(
+        z
+          .string()
+          .min(2, "Enter your name")
+          .max(80)
+          .regex(/^[\p{L}][\p{L} .'’-]*$/u, "Use letters only for your name")
+          .refine((n) => (n.match(/\p{L}/gu) ?? []).length >= 2, "Enter your name"),
+      ),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email("Enter a valid email")
+      .refine((e) => !isDisposableEmail(e), "Temporary email addresses can't be used. Use your real email."),
     phone: z.string().trim().max(30).optional(),
     password,
   });
@@ -82,16 +103,28 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
       phone: parsed.data.phone || null,
       passwordHash: await hashPassword(parsed.data.password),
       role: isAdminEmail(parsed.data.email) ? "ADMIN" : "CUSTOMER",
+      emailVerifiedAt: verificationEnabled() ? null : new Date(),
     },
   });
-  // Link earlier guest orders placed with the same email.
-  await prisma.order.updateMany({ where: { email: user.email, userId: null }, data: { userId: user.id } });
+  // Earlier guest orders with this email are linked only once the email is proven theirs.
+  if (user.emailVerifiedAt) await linkGuestOrders(user);
   if (formData.get("newsletter") === "on") {
     await prisma.subscriber.upsert({ where: { email: user.email }, create: { email: user.email, source: "signup" }, update: {} });
   }
-  await sendWelcome(user.email, user.name);
   await createSession(user);
-  redirect(safeNext(formData.get("next"), user.role === "ADMIN" ? "/admin" : "/"));
+  const next = safeNext(formData.get("next"), user.role === "ADMIN" ? "/admin" : "/");
+  if (!user.emailVerifiedAt) {
+    // The welcome email is sent once they've confirmed the code.
+    await issueEmailCode(user, { force: true });
+    redirect(`/verify-email?next=${encodeURIComponent(next)}`);
+  }
+  await sendWelcome(user.email, user.name);
+  redirect(next);
+}
+
+/** Attach orders placed before the account existed (same email) to the account. */
+async function linkGuestOrders(user: { id: string; email: string }) {
+  await prisma.order.updateMany({ where: { email: user.email, userId: null }, data: { userId: user.id } });
 }
 
 export async function logout() {
@@ -131,7 +164,8 @@ export async function resetPassword(_: FormState, formData: FormData): Promise<F
   if (!row || row.usedAt || row.expiresAt < new Date()) return { error: "This reset link is invalid or has expired. Please request a new one." };
 
   await prisma.$transaction([
-    prisma.user.update({ where: { id: row.userId }, data: { passwordHash: await hashPassword(pw.data) } }),
+    // Opening the reset link from their inbox also proves the email is theirs.
+    prisma.user.update({ where: { id: row.userId }, data: { passwordHash: await hashPassword(pw.data), emailVerifiedAt: row.user.emailVerifiedAt ?? new Date() } }),
     prisma.passwordResetToken.updateMany({ where: { userId: row.userId, usedAt: null }, data: { usedAt: new Date() } }),
   ]);
   await createSession(row.user);

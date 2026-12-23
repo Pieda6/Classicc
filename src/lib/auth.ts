@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
+import { verificationEnabled } from "./verification";
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession, verifySession } from "./session";
 
 export async function hashPassword(password: string) {
@@ -36,13 +37,14 @@ export async function getCurrentUser() {
   if (!session) return null;
   return prisma.user.findUnique({
     where: { id: session.sub },
-    select: { id: true, email: true, name: true, phone: true, role: true, createdAt: true },
+    select: { id: true, email: true, name: true, phone: true, role: true, createdAt: true, emailVerifiedAt: true },
   });
 }
 
 export async function requireUser(next = "/account") {
   const user = await getCurrentUser();
   if (!user) redirect(`/account/login?next=${encodeURIComponent(next)}`);
+  if (needsVerification(user)) redirect(`/verify-email?next=${encodeURIComponent(next)}`);
   return user;
 }
 
@@ -50,5 +52,12 @@ export async function requireAdmin() {
   const user = await getCurrentUser();
   if (!user) redirect("/account/login?next=/admin");
   if (user.role !== "ADMIN") redirect("/");
+  // Admin rights come from the email address, so it must be proven to be theirs first.
+  if (!user.emailVerifiedAt && verificationEnabled()) redirect("/verify-email?next=/admin");
   return user;
+}
+
+/** Signed in, but hasn't confirmed their email yet (only while verification is switched on). */
+export function needsVerification(user: { emailVerifiedAt: Date | null } | null) {
+  return Boolean(user && !user.emailVerifiedAt && verificationEnabled());
 }

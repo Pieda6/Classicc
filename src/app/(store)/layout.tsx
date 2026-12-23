@@ -5,7 +5,7 @@ import { Header } from "@/components/store/header";
 import { Footer } from "@/components/store/footer";
 import { MobileTabBar } from "@/components/store/mobile-tab-bar";
 import { CartDrawer } from "@/components/store/cart-drawer";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, needsVerification } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getFreeDeliveryThreshold, getSettings } from "@/lib/settings";
 
@@ -25,9 +25,10 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     }),
   ]);
 
-  if (!user && settings.requireAccount === "1") {
+  if ((!user && settings.requireAccount === "1") || needsVerification(user)) {
     const path = (await headers()).get("x-pathname") ?? "/";
-    if (!OPEN_PATHS.some((p) => path.startsWith(p))) redirect(`/welcome${path !== "/" ? `?next=${encodeURIComponent(path)}` : ""}`);
+    const next = path !== "/" ? `?next=${encodeURIComponent(path)}` : "";
+    if (!OPEN_PATHS.some((p) => path.startsWith(p))) redirect(user ? `/verify-email${next}` : `/welcome${next}`);
   }
 
   return (

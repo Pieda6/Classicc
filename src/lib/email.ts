@@ -182,6 +182,20 @@ export async function sendPasswordReset(to: string, name: string, link: string) 
   });
 }
 
+export async function sendVerificationCode(to: string, name: string, code: string) {
+  await sendMail({
+    to,
+    subject: `${code} is your ${site.name} code`,
+    html: layout(
+      "Confirm your email",
+      `<p style="color:#6B6862">Hi ${escape(name.split(" ")[0])}, enter this code on the ${site.name} website to finish creating your account.</p>
+       <p style="font-size:34px;font-weight:700;letter-spacing:10px;margin:24px 0">${code}</p>
+       <p style="color:#6B6862;font-size:12px">The code works for 15 minutes. If you didn't sign up, you can ignore this email.</p>`,
+    ),
+    text: `Hi ${name}, your ${site.name} code is ${code}. It works for 15 minutes. If you didn't sign up, ignore this email.`,
+  });
+}
+
 export async function sendWelcome(to: string, name: string) {
   await sendMail({
     to,

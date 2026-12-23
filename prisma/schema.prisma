@@ -19,6 +19,7 @@ model User {
   name         String
   phone        String?
   passwordHash String
+  emailVerifiedAt DateTime? // set once the person types the code we emailed them
   role         String   @default("CUSTOMER") // CUSTOMER | ADMIN
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -26,6 +27,20 @@ model User {
   addresses   Address[]
   orders      Order[]
   resetTokens PasswordResetToken[]
+  emailCodes  EmailCode[]
+}
+
+/** 6-digit code emailed at sign-up to prove the email address is real and theirs. */
+model EmailCode {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model PasswordResetToken {
