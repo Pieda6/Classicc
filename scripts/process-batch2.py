@@ -14,9 +14,8 @@ MAX_W = 1040  # larger photos are scaled down to this width; smaller ones are le
 JOBS = [
     ("09-flowy", "1-thumbnail.webp", "classiccc-flowy", 1, 150, False),
     ("09-flowy", "2-pair-full.webp", "classiccc-flowy", 2, 480, False),
-    ("09-flowy", "3-two-women-indoor.webp", "classiccc-flowy", 3, 150, True),
-    ("09-flowy", "4-pair-indoor.webp", "classiccc-flowy", 4, 200, True),
-    ("09-flowy", "5-two-women-closeup.webp", "classiccc-flowy", 5, 40, True),
+    # FLOWY 3-5 (indoor): the client wants these as shot, like the Longsleeves; they are
+    # trimmed to 4:5 (tops 150, 200, 40) and saved lossless with no colour change, not processed here.
     ("10-essence-set", "1-thumbnail.webp", "essence-set", 1, (225, 600, 900), False),
     ("10-essence-set", "2-solo-full.webp", "essence-set", 2, 450, False),
     ("10-essence-set", "3-pair-full.webp", "essence-set", 3, 480, False),
