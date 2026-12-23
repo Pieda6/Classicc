@@ -70,7 +70,7 @@ export function OrderTimeline({ status, paymentStatus }: { status: string; payme
 
 export function OrderDetails({ order }: { order: Order }) {
   return (
-    <div className="grid md:grid-cols-[1fr_300px] gap-4">
+    <div className="grid md:grid-cols-[1fr_300px] gap-4 [&>*]:min-w-0">
       <div className="card p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

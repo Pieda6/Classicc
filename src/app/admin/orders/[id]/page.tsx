@@ -20,7 +20,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
     <>
       <Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-3"><ChevronLeft size={16} /> All orders</Link>
       <PageHeader title={order.orderNumber} subtitle={`Placed ${formatDateTime(order.createdAt)}`} />
-      <div className="grid xl:grid-cols-[1fr_340px] gap-4 items-start">
+      <div className="grid xl:grid-cols-[1fr_340px] gap-4 items-start [&>*]:min-w-0">
         <OrderDetails order={order} />
         <div className="space-y-4">
           <Panel title="Update order"><OrderStatusForm id={order.id} status={order.status} paymentStatus={order.paymentStatus} /></Panel>

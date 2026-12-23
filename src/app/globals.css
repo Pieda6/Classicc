@@ -222,3 +222,14 @@
 }
 /* The home story ends on black — the footer follows without a gap. */
 main:has(#finale) + footer { margin-top: 0; }
+
+/* iPhones zoom the whole page in when a field under 16px is tapped, and the page then
+   jumps around. On phones and tablets every typed field is at least 16px. Kept outside
+   any @layer so it wins over text-size utilities. */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}

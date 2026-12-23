@@ -15,7 +15,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 
 export function Panel({ title, action, children, className }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("card p-5 md:p-6", className)}>
+    <section className={cn("card p-5 md:p-6 min-w-0", className)}>
       {(title || action) && (
         <div className="flex items-center justify-between gap-3 mb-4">
           {title && <h2 className="font-semibold">{title}</h2>}
