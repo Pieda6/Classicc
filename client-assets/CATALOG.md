@@ -76,3 +76,5 @@ placeholders: the client should correct sizes and stock in Admin → Products.
   saved lossless. Photo 4 (front view of all three, red wall) added as the second slide.
   CLIENT: removed the two indoor photos (back close-up, indoor trio). Gallery on the site:
   1-trio (backs) then 4-trio-front. Originals of the indoor ones stay in this folder.
+  FINAL: all four kept, as shot (dark, unedited): 1-trio, 4-trio-front, 3-back-closeup,
+  2-trio-indoor.
