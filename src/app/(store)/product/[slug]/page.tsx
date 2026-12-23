@@ -45,6 +45,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     getFreeDeliveryThreshold(),
   ]);
 
+  // Colours follow the photo order, so the colour picked by default matches the first photo
+  // (the one shown on the product card). Colours without a photo of their own come after.
+  const photoOrder = product.images.map((i) => i.color).filter(Boolean);
+  const rank = (c: string) => (photoOrder.includes(c) ? photoOrder.indexOf(c) : photoOrder.length);
+  product.variants.sort((a, b) => rank(a.color) - rank(b.color));
   const colors = [...new Map(product.variants.map((v) => [v.color, v.colorHex])).entries()].map(([name, hex]) => ({ name, hex }));
   const sizes = sortSizes([...new Set(product.variants.map((v) => v.size))]);
 
