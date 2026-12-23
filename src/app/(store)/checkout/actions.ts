@@ -39,6 +39,19 @@ function newReference() {
   return `CLS_${Date.now().toString(36)}_${crypto.randomBytes(8).toString("hex")}`;
 }
 
+/**
+ * Where Paystack sends the customer back after paying: the address they are shopping on (the
+ * custom domain, or a preview link), so they never land on a different deployment. On Vercel the
+ * host can only be a domain assigned to this project. Falls back to the configured site URL.
+ */
+async function returnOrigin() {
+  const h = await headers();
+  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").split(",")[0].trim();
+  if (!host || !/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return site.url;
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+  return `${local ? "http" : "https"}://${host}`;
+}
+
 async function startPayment(order: { id: string; reference: string; email: string; total: number; orderNumber: string }) {
   if (paystackConfigured()) {
     const tx = await initializeTransaction({
@@ -46,7 +59,7 @@ async function startPayment(order: { id: string; reference: string; email: strin
       amount: order.total,
       reference: order.reference,
       currency: CURRENCY,
-      callbackUrl: `${site.url}/checkout/verify?reference=${encodeURIComponent(order.reference)}`,
+      callbackUrl: `${await returnOrigin()}/checkout/verify?reference=${encodeURIComponent(order.reference)}`,
       metadata: { orderId: order.id, orderNumber: order.orderNumber },
     });
     return tx.authorization_url;
