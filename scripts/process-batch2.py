@@ -24,9 +24,8 @@ JOBS = [
     ("11-essence-tee", "1-white.webp", "essence-tee", 1, 100, False),
     ("11-essence-tee", "2-cream-pair-full.webp", "essence-tee", 2, 500, False),
     ("11-essence-tee", "3-cream-pair-closeup.webp", "essence-tee", 3, 0, False),
-    ("12-essence-longsleeves", "1-trio.webp", "essence-longsleeves", 1, 300, False),
-    ("12-essence-longsleeves", "3-back-closeup.webp", "essence-longsleeves", 2, 250, True),
-    ("12-essence-longsleeves", "2-trio-indoor.webp", "essence-longsleeves", 3, 250, True),
+    # Essence Longsleeves: the client wants these exactly as shot (dark, no brightening).
+    # They are trimmed to 4:5 and saved lossless by hand; not processed here.
     ("13-h-e", "1-pair.webp", "h-e", 1, 380, False),
     ("13-h-e", "2-pair-front.webp", "h-e", 2, 100, False),
     ("13-h-e", "3-pair-room.webp", "h-e", 3, 330, False),
