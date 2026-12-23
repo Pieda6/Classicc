@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { checkOwnerPassword, setOwnerPassword } from "@/lib/owner";
 import { requireAdmin } from "@/lib/auth";
 import { CATEGORY_GROUPS } from "@/lib/constants";
 import { toMinor } from "@/lib/money";
@@ -316,24 +317,19 @@ export async function saveSettings(_: AdminState, formData: FormData): Promise<A
 
 // ---------------------------------------------------------------- customers & team
 
-export async function setUserRole(formData: FormData) {
-  const me = await requireAdmin();
-  const id = String(formData.get("id"));
-  const role = formData.get("role") === "ADMIN" ? "ADMIN" : "CUSTOMER";
-  if (id === me.id) return; // admins can't remove their own access
-  await prisma.user.update({ where: { id }, data: { role } });
-  revalidatePath("/admin/customers");
-}
+// Admin access is only through the owner's private login (see src/lib/owner.ts), so there is
+// no way to turn a customer account into an admin.
 
-export async function grantAdminByEmail(_: AdminState, formData: FormData): Promise<AdminState> {
+export async function changeAdminPassword(_: AdminState, formData: FormData): Promise<AdminState> {
   await requireAdmin();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!z.string().email().safeParse(email).success) return { error: "Enter a valid email." };
-  const user = await prisma.user.findUnique({ where: { email } });
-  if (!user) return { error: "No account uses that email yet. Ask them to sign up first, then try again." };
-  await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
-  revalidatePath("/admin/customers");
-  return { success: `${user.name} is now an admin.` };
+  const current = String(formData.get("current") ?? "");
+  const next = String(formData.get("password") ?? "");
+  if (!(await checkOwnerPassword(current))) return { error: "Your current password isn't right." };
+  if (next.length < 12) return { error: "Use at least 12 characters for the new password." };
+  if (!/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) return { error: "Use letters and at least one number." };
+  if (next !== String(formData.get("confirm") ?? "")) return { error: "The two new passwords don't match." };
+  await setOwnerPassword(next);
+  return { success: "Password changed. Use the new one next time you log in." };
 }
 
 // ---------------------------------------------------------------- discount codes

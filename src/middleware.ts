@@ -7,9 +7,9 @@ export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
 
-  if (pathname.startsWith("/admin")) {
-    if (!session) return NextResponse.redirect(new URL(`/account/login?next=${encodeURIComponent(pathname + search)}`, req.url));
-    if (session.role !== "ADMIN") return NextResponse.redirect(new URL("/", req.url));
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (!session) return NextResponse.redirect(new URL(`/admin-login?next=${encodeURIComponent(pathname + search)}`, req.url));
+    if (session.role !== "ADMIN") return NextResponse.redirect(new URL(`/admin-login?next=${encodeURIComponent(pathname + search)}`, req.url));
   }
 
   if (pathname.startsWith("/account") && !AUTH_PAGES.some((p) => pathname.startsWith(p)) && !session) {

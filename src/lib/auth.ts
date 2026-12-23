@@ -50,8 +50,7 @@ export async function requireUser(next = "/account") {
 
 export async function requireAdmin() {
   const user = await getCurrentUser();
-  if (!user) redirect("/account/login?next=/admin");
-  if (user.role !== "ADMIN") redirect("/");
+  if (!user || user.role !== "ADMIN") redirect("/admin-login");
   // Admin rights come from the email address, so it must be proven to be theirs first.
   if (!user.emailVerifiedAt && verificationEnabled()) redirect("/verify-email?next=/admin");
   return user;

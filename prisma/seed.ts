@@ -1,5 +1,4 @@
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -230,26 +229,8 @@ function stockFor(i: number) {
 }
 
 async function main() {
-  const adminEmail = (process.env.ADMIN_EMAIL || "admin@classicc.com").toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD || "ChangeMe123!";
-
-  // Anyone listed in ADMIN_EMAILS who already has an account becomes an admin.
-  const listed = ["classicccghost@gmail.com", ...(process.env.ADMIN_EMAILS ?? "").split(",")].map((e) => e.trim().toLowerCase()).filter(Boolean);
-  if (listed.length) await prisma.user.updateMany({ where: { email: { in: listed } }, data: { role: "ADMIN" } });
-
-  // This script runs on every deploy, so it only fills an empty database and
-  // never overwrites changes made from the admin dashboard.
-  await prisma.user.upsert({
-    where: { email: adminEmail },
-    update: {},
-    create: {
-      email: adminEmail,
-      name: "CLASSICCC Admin",
-      role: "ADMIN",
-      passwordHash: await bcrypt.hash(adminPassword, 12),
-    },
-  });
-
+  // No admin accounts are created here: Admin is reached only through the owner's private
+  // login (ADMIN_LOGIN_ID / ADMIN_PASSWORD_HASH, see src/lib/owner.ts).
 
   if ((await prisma.product.count()) > 0) {
     console.log("Catalog already exists — skipping product seed.");
@@ -304,7 +285,6 @@ async function main() {
   }
 
   console.log(`Seeded ${products.length} products.`);
-  console.log(`Admin login: ${adminEmail} / ${process.env.ADMIN_PASSWORD ? "(from ADMIN_PASSWORD)" : adminPassword}`);
 }
 
 main()

@@ -10,7 +10,6 @@ import { createSession, destroySession, hashPassword, requireUser, verifyPasswor
 import { sendPasswordReset, sendWelcome } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { site } from "@/lib/site";
-import { isAdminEmail } from "@/lib/admins";
 import { hasLiveCode, isDisposableEmail, issueEmailCode, verificationEnabled } from "@/lib/verification";
 
 export type FormState = { error?: string; success?: string; fieldErrors?: Record<string, string> } | undefined;
@@ -53,13 +52,8 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   const ok = await verifyPassword(pw, user?.passwordHash ?? (await dummyHash()));
   if (!user || !ok) return { error: "Incorrect email or password." };
 
-  // Promote emails listed in ADMIN_EMAILS (e.g. the brand owner) on their next login.
-  if (user.role !== "ADMIN" && isAdminEmail(user.email)) {
-    await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
-    user.role = "ADMIN";
-  }
   await createSession(user);
-  const next = safeNext(formData.get("next"), user.role === "ADMIN" ? "/admin" : "/account");
+  const next = safeNext(formData.get("next"), "/account");
   if (!user.emailVerifiedAt && verificationEnabled()) {
     if (!(await hasLiveCode(user.id))) await issueEmailCode(user, { force: true });
     redirect(`/verify-email?next=${encodeURIComponent(next)}`);
@@ -102,7 +96,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
       email: parsed.data.email,
       phone: parsed.data.phone || null,
       passwordHash: await hashPassword(parsed.data.password),
-      role: isAdminEmail(parsed.data.email) ? "ADMIN" : "CUSTOMER",
+      role: "CUSTOMER",
       emailVerifiedAt: verificationEnabled() ? null : new Date(),
     },
   });
@@ -112,7 +106,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
     await prisma.subscriber.upsert({ where: { email: user.email }, create: { email: user.email, source: "signup" }, update: {} });
   }
   await createSession(user);
-  const next = safeNext(formData.get("next"), user.role === "ADMIN" ? "/admin" : "/");
+  const next = safeNext(formData.get("next"), "/");
   if (!user.emailVerifiedAt) {
     // The welcome email is sent once they've confirmed the code.
     await issueEmailCode(user, { force: true });

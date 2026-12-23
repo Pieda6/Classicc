@@ -23,10 +23,10 @@ Online store for the CLASSICCC clothing brand — a black-and-white, members-onl
 - Dashboard, Orders, **Products** (add/edit/delete, upload photos, prices, sale prices, sizes, colours, stock, featured, show/hide), Categories (with menu group), Inventory.
 - **Delivery**: fee, delivery time and free-delivery amount for every state.
 - **Discounts**: percent or amount off, minimum order, usage limit, start/end dates.
-- **Customers**: everyone who signed up, their orders and spend; make or remove admins.
+- **Customers**: everyone who signed up, whether they confirmed their email, their orders and spend.
 - **Messages** from the contact form, **Newsletter** subscribers (CSV download), and **Settings** (members-only switch, announcement bar, home page headline and the product sold from the hero).
 
-**Giving the brand owner admin access:** add their email to the `ADMIN_EMAILS` environment variable (comma-separated) and redeploy. They become an admin as soon as they sign up or log in with that email. An existing admin can also do it from Admin → Customers.
+**Admin access:** only the store owner gets in, at `/admin-login` (not linked anywhere), with a username (`ADMIN_LOGIN_ID`) and password whose bcrypt hash is `ADMIN_PASSWORD_HASH`. Customer accounts can never become admins. The owner can change the password in Admin → Settings.
 
 **Emails**: order confirmation (to the customer, plus an alert to the store), order status updates, password reset, welcome email, and contact-form messages.
 
@@ -37,8 +37,7 @@ Online store for the CLASSICCC clothing brand — a black-and-white, members-onl
 3. **Add image storage.** **Storage → Create → Blob**, connect it to the project. This sets `BLOB_READ_WRITE_TOKEN`, so product photos uploaded in the admin are stored in Blob. Vercel's own filesystem is read-only.
 4. **Add environment variables** (**Settings → Environment Variables**). At minimum:
    - `AUTH_SECRET`: a long random string (`openssl rand -base64 32`). **Required**; the app refuses to start without it.
-   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the first admin account, created on the first successful deploy.
-   - `ADMIN_EMAILS` (optional): comma-separated emails that get admin rights when they sign up or log in — e.g. the brand owner.
+   - `ADMIN_LOGIN_ID` and `ADMIN_PASSWORD_HASH`: the owner's admin login (see `.env.example` for how to make the hash).
    - `PAYSTACK_SECRET_KEY` and `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `STORE_NOTIFY_EMAIL`
    - `NEXT_PUBLIC_STORE_EMAIL`, `NEXT_PUBLIC_STORE_PHONE`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_STORE_ADDRESS` and the social links
@@ -48,7 +47,7 @@ Online store for the CLASSICCC clothing brand — a black-and-white, members-onl
 6. **Point Paystack at the site.** Set the webhook URL to `https://YOUR-DOMAIN/api/webhooks/paystack`.
 7. **Custom domain (optional).** Add it under **Settings → Domains**, then set `NEXT_PUBLIC_SITE_URL=https://yourdomain.com` and redeploy. Without it, the site uses the project's `*.vercel.app` production URL for payment callbacks and email links.
 
-Then log in at `/account/login` with your admin email and change the password.
+Then log in at `/admin-login` and change the password in Admin → Settings.
 
 ## Local development
 
@@ -57,11 +56,11 @@ You need Node 20+ and a Postgres database: a free Neon database or a local one, 
 ```bash
 npm install
 cp .env.example .env        # set DATABASE_URL / DATABASE_URL_UNPOOLED
-npm run setup               # runs migrations, seeds products, categories, delivery zones and the admin
+npm run setup               # runs migrations, seeds products, categories and delivery zones
 npm run dev                 # http://localhost:3000
 ```
 
-The default admin login is `admin@classicc.com` / `ChangeMe123!` unless you change `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+For Admin, set `ADMIN_LOGIN_ID` and `ADMIN_PASSWORD_HASH` in `.env`, then go to `/admin-login`.
 
 Other scripts: `npm test` (unit tests) · `npm run lint` (type check) · `npm run db:migrate` · `npm run db:seed` · `node scripts/garment-art.mjs` (regenerate placeholder artwork).
 

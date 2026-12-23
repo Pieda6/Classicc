@@ -32,7 +32,7 @@ export async function verifyEmail(_: VerifyState, formData: FormData): Promise<V
 
   await prisma.order.updateMany({ where: { email: user.email, userId: null }, data: { userId: user.id } });
   await sendWelcome(user.email, user.name);
-  redirect(safeNext(formData.get("next")) === "/" && user.role === "ADMIN" ? "/admin" : safeNext(formData.get("next")));
+  redirect(safeNext(formData.get("next")));
 }
 
 export async function resendCode(_: VerifyState): Promise<VerifyState> {

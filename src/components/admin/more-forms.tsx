@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { grantAdminByEmail, saveDiscount, saveSettings, type AdminState } from "@/app/admin/actions";
+import { changeAdminPassword, saveDiscount, saveSettings, type AdminState } from "@/app/admin/actions";
 import { FormMessage, SubmitButton } from "@/components/store/form-bits";
 
 export type StoreSettings = { requireAccount: string; announcement: string; heroProductSlug: string; heroHeadline: string; heroCopy: string };
@@ -30,16 +30,15 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
   );
 }
 
-export function GrantAdminForm() {
-  const [state, action] = useActionState<AdminState, FormData>(grantAdminByEmail, undefined);
+export function AdminPasswordForm() {
+  const [state, action] = useActionState<AdminState, FormData>(changeAdminPassword, undefined);
   return (
     <form action={action} className="space-y-3">
       <FormMessage state={state} />
-      <div className="flex gap-2">
-        <input name="email" type="email" required placeholder="name@example.com" className="field" aria-label="Email of the person to make admin" />
-        <SubmitButton pendingText="…">Make admin</SubmitButton>
-      </div>
-      <p className="text-xs text-muted">They need an account first. Emails in the ADMIN_EMAILS setting on the server become admins automatically when they sign up.</p>
+      <input name="current" type="password" required autoComplete="current-password" placeholder="Current password" className="field" aria-label="Current password" />
+      <input name="password" type="password" required minLength={12} autoComplete="new-password" placeholder="New password (12+ characters)" className="field" aria-label="New password" />
+      <input name="confirm" type="password" required minLength={12} autoComplete="new-password" placeholder="New password again" className="field" aria-label="New password again" />
+      <SubmitButton pendingText="Saving…">Change password</SubmitButton>
     </form>
   );
 }
