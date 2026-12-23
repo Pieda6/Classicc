@@ -113,15 +113,47 @@ export async function sendOrderConfirmation(order: OrderForEmail) {
   ].join("\n");
   await sendMail({ to: order.email, subject: `Order confirmed — ${order.orderNumber}`, html, text });
 
-  const notify = process.env.STORE_NOTIFY_EMAIL || site.email;
-  if (notify) {
-    await sendMail({
-      to: notify,
-      subject: `New paid order ${order.orderNumber} — ${formatMoney(order.total)}`,
-      html: layout(`New order ${order.orderNumber}`, `<p>${escape(order.fullName)} (${escape(order.email)}) paid ${formatMoney(order.total)}.</p>${button(`${site.url}/admin/orders`, "Open admin")}`),
-      text: `New order ${order.orderNumber} from ${order.fullName} — ${formatMoney(order.total)}`,
-    });
-  }
+  await sendPaymentAlert(order);
+}
+
+/** Who gets told about each confirmed payment: STORE_NOTIFY_EMAIL (comma-separated) or the store email. */
+export function paymentAlertRecipients() {
+  return (process.env.STORE_NOTIFY_EMAIL || site.email)
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+}
+
+export function emailConfigured() {
+  return Boolean(process.env.SMTP_HOST);
+}
+
+/** Sent to the store only after Paystack has confirmed the money was received. */
+async function sendPaymentAlert(order: OrderForEmail & { paymentChannel?: string | null }) {
+  const to = paymentAlertRecipients();
+  if (to.length === 0) return;
+  const items = order.items
+    .map((i) => `<li style="margin:0 0 6px">${escape(i.name)} <span style="color:#6B6862">(${escape(i.color)}, ${escape(i.size)}) × ${i.quantity}</span></li>`)
+    .join("");
+  const html = layout(
+    `Payment received: ${formatMoney(order.total)}`,
+    `<p style="color:#6B6862;margin:0 0 20px">Paystack has confirmed payment for order <strong style="color:#111">${order.orderNumber}</strong>.</p>
+     <p style="margin:0 0 6px;font-weight:700">Items</p>
+     <ul style="margin:0 0 20px;padding-left:18px">${items}</ul>
+     <p style="margin:0 0 6px;font-weight:700">Customer</p>
+     <p style="margin:0 0 20px;color:#6B6862">${escape(order.fullName)}<br>${escape(order.phone)}<br>${escape(order.email)}</p>
+     <p style="margin:0 0 6px;font-weight:700">Deliver to</p>
+     <p style="margin:0 0 24px;color:#6B6862">${escape(order.line1)}${order.line2 ? "<br>" + escape(order.line2) : ""}<br>${escape(order.city)}, ${escape(order.state)}</p>
+     ${button(`${site.url}/admin/payments`, "Open payments")}`,
+  );
+  const text = [
+    `Payment received: ${formatMoney(order.total)} for order ${order.orderNumber} (confirmed by Paystack).`,
+    ...order.items.map((i) => `- ${i.name} (${i.color}, ${i.size}) x${i.quantity}`),
+    `Customer: ${order.fullName}, ${order.phone}, ${order.email}`,
+    `Deliver to: ${order.line1}${order.line2 ? ", " + order.line2 : ""}, ${order.city}, ${order.state}`,
+    `${site.url}/admin/payments`,
+  ].join("\n");
+  await sendMail({ to: to.join(", "), replyTo: order.email, subject: `Paid: ${formatMoney(order.total)} — order ${order.orderNumber}`, html, text });
 }
 
 export async function sendOrderStatusUpdate(order: { orderNumber: string; reference: string; email: string; fullName: string; status: string }) {

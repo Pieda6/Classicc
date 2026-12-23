@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ExternalLink, LayoutDashboard, LogOut, Mail, MessageSquare, Package, Percent, Settings, ShoppingCart, Tags, Truck, Users } from "lucide-react";
+import { BellRing, Boxes, ExternalLink, LayoutDashboard, LogOut, Mail, MessageSquare, Package, Percent, Settings, ShoppingCart, Tags, Truck, Users } from "lucide-react";
 import { logout } from "@/app/(store)/account/actions";
 import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/admin/payments", label: "Payments", icon: BellRing },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/categories", label: "Categories", icon: Tags },
@@ -20,9 +21,16 @@ const items = [
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
-export function AdminNav({ name, email }: { name: string; email: string }) {
+export function AdminNav({ name, email, newPayments = 0 }: { name: string; email: string; newPayments?: number }) {
   const pathname = usePathname();
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
+  // The badge clears once the Payments page is opened.
+  const badge = (href: string) =>
+    href === "/admin/payments" && newPayments > 0 && !pathname.startsWith(href) ? (
+      <span aria-label={`${newPayments} new`} className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-clay text-paper text-[0.7rem] font-semibold grid place-items-center">
+        {newPayments > 99 ? "99+" : newPayments}
+      </span>
+    ) : null;
   return (
     <>
       {/* Desktop sidebar */}
@@ -40,6 +48,7 @@ export function AdminNav({ name, email }: { name: string; email: string }) {
               )}
             >
               <Icon size={18} strokeWidth={1.7} /> {label}
+              {badge(href)}
             </Link>
           ))}
         </nav>
@@ -67,8 +76,9 @@ export function AdminNav({ name, email }: { name: string; email: string }) {
         </div>
         <nav className="flex gap-1 overflow-x-auto no-scrollbar px-3 pb-3">
           {items.map(({ href, label, exact }) => (
-            <Link key={href} href={href} className={cn("rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap", isActive(href, exact) ? "bg-paper text-ink" : "text-paper/70 bg-paper/10")}>
+            <Link key={href} href={href} className={cn("rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap flex items-center gap-1.5", isActive(href, exact) ? "bg-paper text-ink" : "text-paper/70 bg-paper/10")}>
               {label}
+              {badge(href)}
             </Link>
           ))}
         </nav>

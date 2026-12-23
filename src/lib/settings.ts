@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS = {
   announcement: "", // top bar text; empty = automatic free-delivery message
   heroProductSlug: "", // product sold from the home page quick-buy panel; empty = newest featured
   heroHeadline: "Timeless Elegance",
+  paymentsSeenAt: "", // ISO time an admin last opened Admin → Payments; newer payments count as new
   heroCopy: "Vintage inspiration, modern luxury — a piece that speaks without saying too much.",
 };
 
