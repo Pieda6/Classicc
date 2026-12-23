@@ -17,6 +17,7 @@ placeholders: the client should correct sizes and stock in Admin → Products.
 | 8 | AVALON Girlie | 24,000 | Women | Shirt (cropped short-sleeve zip shirt, like AVALON) | ? | Plum | ? | `products/08-avalon-girlie/1-front.jpg`, `2-pose.jpg` (gallery) | sizes, stock, description |
 | 9 | CLASSICCC FLOWY | 35,000 | Unisex (men and women, confirmed) | Long-sleeve tee ("Beyond The Ordinary" front, CLASSICCC patch on sleeve) | ? | Brown | ? | `products/09-flowy/1-thumbnail.webp` (thumbnail), `2-pair-full.webp`, `3-two-women-indoor.webp`, `4-pair-indoor.webp`, `5-two-women-closeup.webp` | sizes, stock, description, colours (client to confirm) |
 | 10 | The ESSENCE SET (Tee & Joggers) | 58,000 | ? (both models are men) | Co-ord set: white ringer tee with navy trim and CLASSICCC "DAL. 26" arched chest print + navy joggers with the CCC logo | ? | White tee / navy joggers | ? | `products/10-essence-set/1-thumbnail.webp` (thumbnail), `2-solo-full.webp`, `3-pair-full.webp`, `4-pair-side.webp` | men/women/both, sizes, stock, description, sold only as a set? |
+| 11 | Essence Tee | 26,000 | Men (assumed, model is a man) | T-shirt: ringer tee with navy trim and "CLASSICCC DAL. 26" arched chest print (the tee from the ESSENCE SET, sold alone) | ? | Cream, White (two colour options) | ? | `products/11-essence-tee/1-white.webp` | photo of the cream one, sizes, stock, description |
 
 ## Notes
 
@@ -54,3 +55,6 @@ placeholders: the client should correct sizes and stock in Admin → Products.
 - 10 ESSENCE SET: indoor shot by the shelves, 9:16, no frame. Category: Co-ord Sets.
   Photos 2-4: one man full-length by the shelves (cleanest view of the set), two men
   full-length front, two men from the side. All bright and sharp: crop to 4:5 only.
+- 11 Essence Tee: same tee as in the ESSENCE SET, sold on its own. Photo is 1500x2000,
+  sharp; shows the white one. Tag this photo to the White colour so the right photo shows
+  per colour once a cream photo arrives. Category: T-Shirts.
