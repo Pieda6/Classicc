@@ -18,6 +18,7 @@ placeholders: the client should correct sizes and stock in Admin → Products.
 | 9 | CLASSICCC FLOWY | 35,000 | Unisex (men and women, confirmed) | Long-sleeve tee ("Beyond The Ordinary" front, CLASSICCC patch on sleeve) | ? | Brown | ? | `products/09-flowy/1-thumbnail.webp` (thumbnail), `2-pair-full.webp`, `3-two-women-indoor.webp`, `4-pair-indoor.webp`, `5-two-women-closeup.webp` | sizes, stock, description, colours (client to confirm) |
 | 10 | The ESSENCE SET (Tee & Joggers) | 58,000 | ? (both models are men) | Co-ord set: white ringer tee with navy trim and CLASSICCC "DAL. 26" arched chest print + navy joggers with the CCC logo | ? | White tee / navy joggers | ? | `products/10-essence-set/1-thumbnail.webp` (thumbnail), `2-solo-full.webp`, `3-pair-full.webp`, `4-pair-side.webp` | men/women/both, sizes, stock, description, sold only as a set? |
 | 11 | Essence Tee | 26,000 | Unisex (cream photos show him and her) | T-shirt: ringer tee with navy trim and "CLASSICCC DAL. 26" arched chest print (the tee from the ESSENCE SET, sold alone) | ? | Cream, White (two colour options) | ? | `products/11-essence-tee/1-white.webp` (White), `2-cream-pair-full.webp`, `3-cream-pair-closeup.webp` (Cream) | sizes, stock, description |
+| 12 | Essence Longsleeves | 40,000 | Unisex (two men, one woman) | Shirt: brown pinstripe long-sleeve button shirt, "Classiccc" script on chest, "Classiccc / Timeless elegance / Essence" embroidered on the back | ? | Brown pinstripe | ? | `products/12-essence-longsleeves/1-trio.webp` | sizes, stock, description |
 
 ## Notes
 
@@ -60,3 +61,6 @@ placeholders: the client should correct sizes and stock in Admin → Products.
   per colour once a cream photo arrives. Category: T-Shirts.
   Photos 2-3: cream tee (brown trim instead of navy) on a woman and a man by the louvred
   shutters. Tag them to Cream, photo 1 to White.
+- 12 Essence Longsleeves: three models against the red wall; men show the back
+  embroidery, woman the front. 720x1280. Category: Shirts. Defaults (until the client
+  answers): Unisex, sizes S-XXL, placeholder stock.
