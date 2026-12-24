@@ -284,6 +284,34 @@ export async function saveZone(_: AdminState, formData: FormData): Promise<Admin
   return { success: parsed.data.id ? "Zone saved." : "Zone added." };
 }
 
+/**
+ * Saves the whole delivery price list in one go: for every zone listed, its fee, delivery time
+ * and whether it is shown at checkout. Nothing is saved if any row is invalid.
+ */
+export async function saveDeliveryPrices(_: AdminState, formData: FormData): Promise<AdminState> {
+  await requireAdmin();
+  const ids = formData.getAll("id").map(String).filter(Boolean);
+  if (ids.length === 0) return { error: "Nothing to save." };
+  const zones = await prisma.deliveryZone.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
+  const names = new Map(zones.map((z) => [z.id, z.name]));
+  const updates: { id: string; fee: number; eta: string; active: boolean }[] = [];
+  for (const id of ids) {
+    const name = names.get(id);
+    if (!name) continue; // deleted meanwhile
+    const feeRaw = String(formData.get(`fee_${id}`) ?? "").trim();
+    const fee = feeRaw === "" ? NaN : toMinor(feeRaw);
+    if (!Number.isFinite(fee) || fee < 0 || fee > 100_000_000) return { error: `${name}: enter a delivery fee in naira (0 for free).` };
+    const eta = String(formData.get(`eta_${id}`) ?? "").trim().slice(0, 60);
+    if (eta.length < 2) return { error: `${name}: enter a delivery time, e.g. "2–4 business days".` };
+    updates.push({ id, fee, eta, active: formData.get(`active_${id}`) === "on" });
+  }
+  await prisma.$transaction(updates.map(({ id, ...data }) => prisma.deliveryZone.update({ where: { id }, data })));
+  revalidatePath("/admin/delivery");
+  refreshStore();
+  const shown = updates.filter((u) => u.active).length;
+  return { success: `Delivery prices saved. ${shown} location${shown === 1 ? "" : "s"} shown at checkout.` };
+}
+
 export async function deleteZone(formData: FormData) {
   await requireAdmin();
   await prisma.deliveryZone.delete({ where: { id: String(formData.get("id")) } });
