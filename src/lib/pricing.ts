@@ -36,8 +36,26 @@ export function amountToFreeDelivery(amount: number, zone: ZoneRule, storeThresh
 
 export type DiscountRule = { type: string; value: number };
 
+/**
+ * Discount, delivery and total for an order. PAY_TOTAL codes make the customer pay exactly
+ * `value` (items and delivery together), never more than the order would cost without the code.
+ * Other codes come off the items only, and delivery is worked out on what is left.
+ */
+export function orderTotals(subtotal: number, zone: ZoneRule, storeThreshold: number, d: DiscountRule | null) {
+  if (d && d.type === "PAY_TOTAL") {
+    const deliveryFee = zoneDeliveryFee(subtotal, zone, storeThreshold);
+    const full = subtotal + deliveryFee;
+    const total = Math.min(full, Math.max(0, d.value));
+    return { discount: full - total, deliveryFee, total };
+  }
+  const discount = d ? discountAmount(subtotal, d) : 0;
+  const deliveryFee = zoneDeliveryFee(subtotal - discount, zone, storeThreshold);
+  return { discount, deliveryFee, total: subtotal - discount + deliveryFee };
+}
+
 /** Discount in minor units, never more than the subtotal. */
 export function discountAmount(subtotal: number, d: DiscountRule) {
+  if (d.type === "PAY_TOTAL") return Math.max(0, subtotal - d.value); // preview only; orderTotals adds delivery
   const raw = d.type === "FIXED" ? d.value : Math.round((subtotal * Math.min(100, Math.max(0, d.value))) / 100);
   return Math.max(0, Math.min(subtotal, raw));
 }

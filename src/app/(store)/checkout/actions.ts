@@ -6,7 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { CURRENCY } from "@/lib/money";
-import { subtotalOf, zoneDeliveryFee } from "@/lib/pricing";
+import { orderTotals, subtotalOf } from "@/lib/pricing";
 import { checkDiscountCode, type DiscountCheck } from "@/lib/discounts";
 import { getFreeDeliveryThreshold } from "@/lib/settings";
 import { initializeTransaction, mockPaymentsEnabled, paystackConfigured } from "@/lib/paystack";
@@ -117,15 +117,15 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   if (!zone) return { ok: false, error: "Please choose a delivery location.", fieldErrors: { zoneId: "Choose a delivery location" } };
 
   const subtotal = subtotalOf(lines);
-  let discount = 0;
+  let rule: { type: string; value: number } | null = null;
   let discountCode: string | null = null;
   if (data.discountCode) {
-    const check = await checkDiscountCode(data.discountCode, subtotal);
+    const check = await checkDiscountCode(data.discountCode, subtotal, zone.state || zone.name);
     if (!check.ok) return { ok: false, error: check.error, fieldErrors: { discountCode: check.error } };
-    discount = check.amount;
+    rule = { type: check.type, value: check.value };
     discountCode = check.code;
   }
-  const deliveryFee = zoneDeliveryFee(subtotal - discount, zone, await getFreeDeliveryThreshold());
+  const { discount, deliveryFee, total } = orderTotals(subtotal, zone, await getFreeDeliveryThreshold(), rule);
   const user = await getCurrentUser();
 
   let order;
@@ -148,7 +148,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
           subtotal,
           discount,
           discountCode,
-          total: subtotal - discount + deliveryFee,
+          total,
           notes: data.notes || null,
           items: { create: lines },
         },
@@ -202,7 +202,7 @@ export async function retryPayment(reference: string): Promise<CheckoutResult> {
 }
 
 /** Used by the checkout form to preview a discount before paying. */
-export async function previewDiscount(code: string, items: { variantId: string; quantity: number }[]): Promise<DiscountCheck> {
+export async function previewDiscount(code: string, items: { variantId: string; quantity: number }[], state?: string): Promise<DiscountCheck> {
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (!rateLimit(`discount:${ip}`, 20, 10 * 60 * 1000)) return { ok: false, error: "Too many attempts. Please wait a few minutes." };
   const variants = await prisma.productVariant.findMany({
@@ -210,5 +210,5 @@ export async function previewDiscount(code: string, items: { variantId: string; 
     select: { id: true, product: { select: { price: true } } },
   });
   const subtotal = items.reduce((sum, i) => sum + (variants.find((v) => v.id === i.variantId)?.product.price ?? 0) * i.quantity, 0);
-  return checkDiscountCode(code, subtotal);
+  return checkDiscountCode(code, subtotal, state);
 }

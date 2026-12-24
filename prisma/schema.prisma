@@ -144,8 +144,9 @@ model DeliveryZone {
 model DiscountCode {
   id          String    @id @default(cuid())
   code        String    @unique // stored uppercase
-  type        String    @default("PERCENT") // PERCENT | FIXED
+  type        String    @default("PERCENT") // PERCENT | FIXED | PAY_TOTAL (customer pays exactly `value`, delivery included)
   value       Int // percent (1–100) or minor units
+  onlyState   String? // when set, the code works only for delivery to this state
   minSubtotal Int       @default(0)
   maxUses     Int?
   uses        Int       @default(0)

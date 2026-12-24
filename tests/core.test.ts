@@ -88,3 +88,15 @@ test("discounts: percent rounds, fixed is capped at the subtotal", () => {
   assert.equal(discountAmount(500000, { type: "FIXED", value: 900000 }), 500000);
   assert.equal(discountAmount(500000, { type: "PERCENT", value: 150 }), 500000);
 });
+
+test("orderTotals: PAY_TOTAL codes cover delivery and never raise the price", async () => {
+  const { orderTotals } = await import("../src/lib/pricing.ts");
+  const zone = { fee: 600000, freeOver: null };
+  // ₦24,000 item + ₦6,000 delivery, code says pay ₦100 in total
+  assert.deepEqual(orderTotals(2400000, zone, 0, { type: "PAY_TOTAL", value: 10000 }), { discount: 2990000, deliveryFee: 600000, total: 10000 });
+  // order already cheaper than the code's amount: customer pays the normal price
+  assert.deepEqual(orderTotals(5000, { fee: 0, freeOver: null }, 0, { type: "PAY_TOTAL", value: 10000 }), { discount: 0, deliveryFee: 0, total: 5000 });
+  // normal codes still come off the items only
+  assert.deepEqual(orderTotals(2400000, zone, 0, { type: "FIXED", value: 400000 }), { discount: 400000, deliveryFee: 600000, total: 2600000 });
+  assert.deepEqual(orderTotals(2400000, zone, 0, null), { discount: 0, deliveryFee: 600000, total: 3000000 });
+});

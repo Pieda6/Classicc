@@ -5,7 +5,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { Check, ChevronDown, Lock, Search, ShieldCheck, Tag, X } from "lucide-react";
 import { useCart } from "@/components/store/cart-context";
 import { formatMoney } from "@/lib/money";
-import { amountToFreeDelivery, zoneDeliveryFee } from "@/lib/pricing";
+import { amountToFreeDelivery, orderTotals, zoneDeliveryFee } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { placeOrder, previewDiscount } from "./actions";
 
@@ -44,23 +44,25 @@ export function CheckoutForm({
   const [pending, startTransition] = useTransition();
 
   const [codeInput, setCodeInput] = useState("");
-  const [discount, setDiscount] = useState<{ code: string; amount: number; label: string } | null>(null);
+  const [discount, setDiscount] = useState<{ code: string; amount: number; label: string; type: string; value: number } | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
   const [checkingCode, startCodeCheck] = useTransition();
 
   const zone = zones.find((z) => z.id === form.zoneId);
-  const discountValue = discount ? Math.min(discount.amount, subtotal) : 0;
-  const afterDiscount = subtotal - discountValue;
-  const deliveryFee = zone ? zoneDeliveryFee(afterDiscount, zone, freeThreshold) : 0;
-  const toFree = zone ? amountToFreeDelivery(afterDiscount, zone, freeThreshold) : null;
-  const total = afterDiscount + deliveryFee;
+  const payTotal = discount?.type === "PAY_TOTAL";
+  const totals = zone ? orderTotals(subtotal, zone, freeThreshold, discount) : null;
+  const discountValue = totals ? totals.discount : discount ? Math.min(discount.amount, subtotal) : 0;
+  const afterDiscount = payTotal ? subtotal : subtotal - discountValue;
+  const deliveryFee = totals ? totals.deliveryFee : 0;
+  const toFree = zone && !payTotal ? amountToFreeDelivery(afterDiscount, zone, freeThreshold) : null;
+  const total = totals ? totals.total : subtotal - discountValue;
 
   function applyCode() {
     setCodeError(null);
     startCodeCheck(async () => {
-      const res = await previewDiscount(codeInput, lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })));
+      const res = await previewDiscount(codeInput, lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })), zone ? zone.state || zone.name : undefined);
       if (res.ok) {
-        setDiscount({ code: res.code, amount: res.amount, label: res.label });
+        setDiscount({ code: res.code, amount: res.amount, label: res.label, type: res.type, value: res.value });
         setCodeInput("");
       } else setCodeError(res.error);
     });
