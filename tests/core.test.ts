@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { deliveryFeeFor, subtotalOf } from "../src/lib/pricing";
 import { toMinor, toMajor } from "../src/lib/money";
-import { isValidWebhookSignature } from "../src/lib/paystack-signature";
+import { isValidSigningSecretSignature, isValidWebhookSignature } from "../src/lib/paystack-signature";
 import { sortSizes } from "../src/lib/constants";
 import { slugify } from "../src/lib/utils";
 
@@ -34,6 +34,24 @@ test("webhook signature: accepts valid HMAC-SHA512, rejects tampering", () => {
   assert.equal(isValidWebhookSignature(body.replace("1000", "1"), sig, secret), false);
   assert.equal(isValidWebhookSignature(body, sig, "sk_test_other"), false);
   assert.equal(isValidWebhookSignature(body, null, secret), false);
+  assert.equal(isValidWebhookSignature(body, "nothex", secret), false);
+});
+
+test("Paystack-Signature (signing secret) is checked with its timestamp", () => {
+  const secret = "whsec_test_abc";
+  const body = Buffer.from(JSON.stringify({ event: "charge.success", data: { reference: "CLS_y", amount: 2500 } }));
+  const t = 1798000000;
+  const sign = (k: string, ts = t) => crypto.createHmac("sha512", k).update(`${ts}.`).update(body).digest("hex");
+  const header = `t=${t},v1=whk_1:${sign(secret)}`;
+  assert.equal(isValidSigningSecretSignature(body, header, [secret], t + 10), true);
+  // rotation: either of two signatures may match, and unknown fields are ignored
+  assert.equal(isValidSigningSecretSignature(body, `t=${t},v1=whk_0:${sign("whsec_old")},v1=whk_1:${sign(secret)},v2=x`, [secret], t), true);
+  assert.equal(isValidSigningSecretSignature(Buffer.from(body.toString().replace("2500", "1")), header, [secret], t), false);
+  assert.equal(isValidSigningSecretSignature(body, header, ["whsec_other"], t), false);
+  assert.equal(isValidSigningSecretSignature(body, header, [secret], t + 301), false); // too old
+  assert.equal(isValidSigningSecretSignature(body, `t=${t + 5},v1=whk_1:${sign(secret)}`, [secret], t), false); // t changed
+  assert.equal(isValidSigningSecretSignature(body, null, [secret], t), false);
+  assert.equal(isValidSigningSecretSignature(body, header, [], t), false);
 });
 
 test("sizes sort in garment order, unknown sizes numerically after", () => {

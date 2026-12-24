@@ -65,4 +65,4 @@ export async function verifyTransaction(reference: string) {
   return call<PaystackTransaction>(`/transaction/verify/${encodeURIComponent(reference)}`);
 }
 
-export { isValidWebhookSignature } from "./paystack-signature";
+export { isValidSigningSecretSignature, isValidWebhookSignature } from "./paystack-signature";
