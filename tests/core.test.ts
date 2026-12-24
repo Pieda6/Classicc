@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { deliveryFeeFor, subtotalOf } from "../src/lib/pricing";
+import { deliveryFeeFor, orderTotals, subtotalOf } from "../src/lib/pricing";
 import { toMinor, toMajor } from "../src/lib/money";
 import { isValidSigningSecretSignature, isValidWebhookSignature } from "../src/lib/paystack-signature";
 import { sortSizes } from "../src/lib/constants";
@@ -89,8 +89,7 @@ test("discounts: percent rounds, fixed is capped at the subtotal", () => {
   assert.equal(discountAmount(500000, { type: "PERCENT", value: 150 }), 500000);
 });
 
-test("orderTotals: PAY_TOTAL codes cover delivery and never raise the price", async () => {
-  const { orderTotals } = await import("../src/lib/pricing.ts");
+test("orderTotals: PAY_TOTAL codes cover delivery and never raise the price", () => {
   const zone = { fee: 600000, freeOver: null };
   // ₦24,000 item + ₦6,000 delivery, code says pay ₦100 in total
   assert.deepEqual(orderTotals(2400000, zone, 0, { type: "PAY_TOTAL", value: 10000 }), { discount: 2990000, deliveryFee: 600000, total: 10000 });

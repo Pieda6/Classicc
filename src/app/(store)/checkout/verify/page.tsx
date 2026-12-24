@@ -11,8 +11,15 @@ import { RetryPayment } from "./retry-payment";
 export const metadata: Metadata = { title: "Order status", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ reference?: string; mock?: string }> }) {
-  const { reference, mock } = await searchParams;
+type Param = string | string[] | undefined;
+const first = (v: Param) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
+
+export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ reference?: Param; trxref?: Param; mock?: Param }> }) {
+  const params = await searchParams;
+  // Paystack adds its own ?reference=&trxref= to our callback URL, which already has
+  // ?reference=, so the value can arrive more than once.
+  const reference = first(params.reference) ?? first(params.trxref);
+  const mock = first(params.mock);
   const load = () => prisma.order.findUnique({ where: { reference: reference ?? "" }, include: { items: true } });
   let order = reference ? await load() : null;
 
