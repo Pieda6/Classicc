@@ -1,0 +1,781 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#eeebe3;--paper:#faf8f0;--ink:#111110;--muted:#6e6a63;--line:#dcd7cc;--clay:#b4582b;--ember:#e08a55;--navy:#1d2742;--void:#f7f6f2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;font-family:Figtree,sans-serif;color:var(--ink)}
+.abs{position:absolute}
+.layer{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
+.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+.disp{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:700}
+.wide{font-family:Archivo,sans-serif;font-stretch:125%}
+img{display:block}
+/* ---------- VOID ---------- */
+#void{background:var(--void);isolation:isolate}
+#floor{position:absolute;left:-1000px;top:880px;width:3920px;height:1400px;transform-origin:50% 0;transform:perspective(900px) rotateX(78deg);
+  background-image:linear-gradient(rgba(17,17,16,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(17,17,16,.10) 1px,transparent 1px);background-size:80px 80px;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,0) 70%)}
+#horizon{left:0;top:880px;width:1920px;height:1px;background:rgba(17,17,16,.35)}
+.hud{font-size:12px;color:#8d897f}
+.corner{position:absolute;width:26px;height:26px;border-color:rgba(17,17,16,.45);border-style:solid;border-width:0}
+.pill{position:absolute;height:44px;padding:0 18px 0 20px;border-radius:22px;background:#fff;border:1px solid #d8d4ca;display:flex;align-items:center;gap:12px;
+  font-size:13px;color:#222;box-shadow:0 10px 30px rgba(0,0,0,.06);white-space:nowrap;transform-origin:50% 50%}
+.pill svg{width:15px;height:15px}
+#dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--ink)}
+.ring{position:absolute;border-radius:50%;border:1.5px solid var(--ink);pointer-events:none}
+#inv{position:absolute;border-radius:50%;background:#fff;mix-blend-mode:difference}
+#track .br{position:absolute;width:22px;height:22px;border:0 solid var(--clay)}
+.ghost *{fill:var(--gc)!important;stroke:none!important}
+#main :is(path,rect,ellipse){stroke:#111110;stroke-width:2.4px;stroke-linejoin:round}
+#main .shadow,#main .ns{stroke:none}
+/* ---------- BRAND ---------- */
+#brand{background:#111110;color:var(--paper)}
+#brand .lbl{font-size:12px;color:#77736b}
+#word{position:absolute;z-index:5;left:0;top:0;width:1920px;text-align:center;font-size:250px;line-height:1;white-space:nowrap}
+#word span{display:inline-block;overflow:hidden;vertical-align:top}
+#word span i{display:inline-block;font-style:normal}
+#counter{font-family:Archivo;font-stretch:100%;font-weight:250;font-size:150px;line-height:1}
+#flare{position:absolute;width:10px;height:10px}
+/* ---------- SITE ---------- */
+#site{background:#0c0c0b}
+#gridbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:96px 96px}
+#persp{position:absolute;left:0;top:0;width:1920px;height:1080px;perspective:2400px;perspective-origin:50% 50%}
+#world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-style:preserve-3d}
+.plane{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%;box-shadow:0 60px 120px rgba(0,0,0,.55)}
+.plane img{width:1920px;height:1080px}
+.plabel{position:absolute;left:0;top:-58px;font-size:22px;color:#cfcac0}
+#pageA{background:var(--bg);overflow:hidden}
+.ann{position:absolute;left:0;top:0;width:1920px;height:36px;background:var(--ink);color:var(--paper);font-size:11px;font-weight:600;letter-spacing:.14em;display:flex;align-items:center;justify-content:space-between;padding:0 312px}
+.ann .r{display:flex;gap:16px;align-items:center}.ann .r i{opacity:.35;font-style:normal}
+.nav{position:absolute;left:0;top:36px;width:1920px;height:80px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 312px;font-size:12px;font-weight:600;letter-spacing:.14em}
+.nav .l,.nav .r{display:flex;gap:28px;align-items:center;width:520px}.nav .r{justify-content:flex-end;gap:22px}
+.nav .logo{font-family:Archivo;font-stretch:112%;font-weight:600;font-size:31px;letter-spacing:.12em}
+.nav svg{width:15px;height:15px;vertical-align:-3px;margin-right:6px}
+#cartlbl{position:relative}
+#cartdot{position:absolute;right:-12px;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--clay);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;letter-spacing:0}
+.sec{position:absolute;left:0;top:116px;width:1920px;height:964px}
+.search{position:absolute;left:312px;top:36px;width:1296px;height:90px;background:var(--paper);border:1px solid var(--line);padding:18px}
+.search .in{height:54px;background:var(--bg);display:flex;align-items:center;padding:0 20px;gap:14px;color:#8a867d;font-size:15px}
+.search .btn{margin-left:auto;background:var(--ink);color:var(--paper);height:40px;padding:0 26px;display:flex;align-items:center;font-size:12px;letter-spacing:.14em;font-weight:600}
+.k{font-size:11px;letter-spacing:.24em;color:var(--muted);font-weight:600}
+.h1{font-family:Archivo;font-stretch:112%;font-weight:700;font-size:62px;letter-spacing:-.01em;line-height:1}
+.chip{display:inline-flex;align-items:center;height:36px;padding:0 18px;border:1px solid var(--line);background:var(--paper);font-size:11px;letter-spacing:.16em;font-weight:600;margin-right:8px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.card{position:absolute;width:306px}
+.card .im{width:306px;height:382px;overflow:hidden;background:#ddd;position:relative}
+.card .im img{width:100%;height:100%;object-fit:cover}
+.card .heart{position:absolute;right:10px;top:10px;width:30px;height:30px;background:#fff;display:flex;align-items:center;justify-content:center}
+.card .cap{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;font-weight:500}
+.card .cap b{font-weight:600}
+/* product page */
+#prodBody .thumb{position:absolute;left:312px;width:80px;height:100px;overflow:hidden}
+#prodBody .thumb img{width:100%;height:100%;object-fit:cover}
+.size{display:inline-flex;width:54px;height:46px;border:1px solid var(--line);background:var(--paper);align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-right:10px}
+.addbtn{position:absolute;height:58px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;letter-spacing:.16em;overflow:hidden}
+.acc{position:absolute;left:1056px;width:552px;height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.16em;font-weight:600}
+#morph{position:absolute;overflow:hidden;z-index:5}
+#morph img{width:100%;height:100%;object-fit:cover}
+.callout{position:absolute;font-size:13px;color:var(--clay);display:flex;align-items:center;gap:12px;white-space:nowrap;z-index:9}
+.callout .n{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--clay);display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:0}
+.callout .ln{height:1.5px;background:var(--clay)}
+#fly{position:absolute;width:90px;height:112px;overflow:hidden;z-index:20;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+#fly img{width:100%;height:100%;object-fit:cover}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:50;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.click{position:absolute;border-radius:50%;border:2px solid var(--clay);z-index:49}
+#burst{position:absolute;border-radius:50%;background:#0c0c0b;z-index:60}
+/* ---------- ORBIT ---------- */
+#orbit{background:radial-gradient(ellipse at 50% 55%,#24201c 0%,#0d0c0b 55%,#070707 100%);color:var(--paper)}
+#operso{position:absolute;inset:0;perspective:1700px;perspective-origin:50% 46%}
+#oworld{position:absolute;left:960px;top:540px;width:0;height:0;transform-style:preserve-3d}
+.oc{position:absolute;left:-120px;top:-170px;width:240px;transform-style:preserve-3d}
+.oc .im{width:240px;height:300px;overflow:hidden;border-radius:4px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.oc .im img{width:100%;height:100%;object-fit:cover}
+.oc .cp{margin-top:12px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:.1em;color:#e9e5dc}
+#ocword{position:absolute;left:-1000px;top:-130px;width:2000px;text-align:center;font-size:250px;line-height:1;color:transparent;-webkit-text-stroke:1.6px rgba(250,248,240,.42);white-space:nowrap}
+.star{position:absolute}
+/* ---------- CHECKOUT ---------- */
+#check{background:var(--bg)}
+.panel{position:absolute;background:var(--paper);border:1px solid var(--line);box-shadow:0 40px 90px rgba(17,17,16,.10)}
+.slotwin{position:absolute;left:48px;top:178px;width:604px;height:228px;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.slot{position:absolute;left:0;width:604px;height:76px;display:flex;align-items:center;justify-content:space-between;font-family:Archivo;font-stretch:112%;font-weight:700;font-size:40px}
+.row{display:flex;justify-content:space-between;font-size:16px;margin-top:16px}
+#pay{position:absolute;left:48px;width:624px;height:66px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;letter-spacing:.18em}
+#modal{position:absolute;left:660px;top:250px;width:600px;height:500px;background:#fff;border:1px solid var(--line);box-shadow:0 60px 140px rgba(17,17,16,.25);text-align:center}
+/* ---------- FINALE ---------- */
+#finale{background:#0c0c0b;color:var(--paper)}
+#fword{position:absolute;left:0;top:350px;width:1920px;text-align:center;font-size:262px;line-height:1;white-space:nowrap}
+#fword span{display:inline-block;overflow:hidden;vertical-align:top}
+#fword span i{display:inline-block;font-style:normal}
+#url{position:absolute;left:960px;top:740px;height:84px;transform:translateX(-50%);border:1.5px solid rgba(250,248,240,.6);border-radius:42px;display:flex;align-items:center;padding:0 40px;gap:18px;font-size:34px;font-weight:500;letter-spacing:.06em;white-space:nowrap}
+#live{display:flex;align-items:center;gap:12px;font-size:14px}
+#live b{width:12px;height:12px;border-radius:50%;background:#e2533a;display:block}
+.strip{position:absolute;top:0;height:170px;width:136px;overflow:hidden;border-radius:3px}
+.strip img{width:100%;height:100%;object-fit:cover}
+/* grain */
+#grain{position:absolute;left:-256px;top:-256px;width:2432px;height:1592px;background:url(img/noise.png);background-size:256px 256px;opacity:.055;pointer-events:none;z-index:999;mix-blend-mode:multiply}
+#grain2{position:absolute;left:-256px;top:-256px;width:2432px;height:1592px;background:url(img/noise.png);background-size:256px 256px;opacity:.06;pointer-events:none;z-index:998;mix-blend-mode:screen}
+</style></head>
+<body>
+<div id="stage">
+
+<!-- ================= VOID ================= -->
+<div id="void" class="layer">
+  <div id="floor"></div>
+  <div id="horizon" class="abs"></div>
+  <div id="ripples"></div>
+  <svg id="rigsvg" class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="pills"></div>
+  <div id="track" class="abs" style="left:0;top:0">
+    <div class="br" style="left:0;top:0;border-left-width:2px;border-top-width:2px"></div>
+    <div class="br" style="right:0;top:0;border-right-width:2px;border-top-width:2px"></div>
+    <div class="br" style="left:0;bottom:0;border-left-width:2px;border-bottom-width:2px"></div>
+    <div class="br" style="right:0;bottom:0;border-right-width:2px;border-bottom-width:2px"></div>
+    <div class="mono abs" id="tracklbl" style="left:0;top:-30px;font-size:11px;color:var(--clay);white-space:nowrap">SUBJECT 01 — THE ESSENCE SET · ₦58,000</div>
+    <div class="mono abs" id="trackxy" style="right:0;bottom:-26px;font-size:10px;color:#9a958b;white-space:nowrap"></div>
+  </div>
+  <div id="dotwrap" class="abs" style="left:0;top:0">
+    <div id="dotrings"></div>
+    <div id="dot"></div>
+    <div id="dotlbl" class="mono abs" style="left:30px;top:-8px;font-size:11px;color:#55524c;white-space:nowrap">ENTER THE HOUSE →</div>
+  </div>
+  <div id="vhud" class="hud">
+    <div class="corner" style="left:40px;top:40px;border-left-width:1.5px;border-top-width:1.5px"></div>
+    <div class="corner" style="right:40px;top:40px;border-right-width:1.5px;border-top-width:1.5px"></div>
+    <div class="corner" style="left:40px;bottom:40px;border-left-width:1.5px;border-bottom-width:1.5px"></div>
+    <div class="corner" style="right:40px;bottom:40px;border-right-width:1.5px;border-bottom-width:1.5px"></div>
+    <div class="mono abs" style="left:84px;top:52px">CLASSICCC® &nbsp;/&nbsp; THE ONLINE STORE</div>
+    <div class="mono abs" style="right:84px;top:52px">6.5244° N &nbsp; 3.3792° E</div>
+    <div class="mono abs" id="scenelbl" style="left:84px;bottom:52px">SCENE 01 — THE WALK</div>
+    <div class="mono abs" id="tc" style="right:84px;bottom:52px">00:00:00</div>
+    <div class="abs" id="ruler" style="left:52px;top:200px;width:12px;height:680px"></div>
+  </div>
+  <div id="inv"></div>
+</div>
+
+<!-- ================= BRAND ================= -->
+<div id="brand" class="layer">
+  <div class="mono abs lbl" style="left:64px;top:40px">CLASSICCC — TIMELESS ELEGANCE</div>
+  <div class="mono abs lbl" style="right:64px;top:40px">LAGOS · NIGERIA</div>
+  <div class="mono abs lbl" id="mis" style="left:64px;top:1004px">MOVE IN SILENCE</div>
+  <div class="abs" id="bline" style="left:64px;top:1036px;height:1px;background:#f3efe6"></div>
+  <div class="abs" style="left:64px;top:1036px;width:1792px;height:1px;background:rgba(243,239,230,.15)"></div>
+  <div id="counter" class="abs" style="right:64px;top:870px">000</div>
+  <div id="word" class="disp"></div>
+  <div id="tag" class="abs wide" style="left:0;top:700px;width:1920px;text-align:center;font-weight:600;font-size:26px;letter-spacing:.04em;color:#f3efe6"></div>
+  <svg id="flare" viewBox="-100 -100 200 200" style="left:0;top:0;width:200px;height:200px;margin:-100px 0 0 -100px;overflow:visible">
+    <defs><radialGradient id="fg"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe7d3" stop-opacity=".9"/><stop offset="1" stop-color="#e08a55" stop-opacity="0"/></radialGradient></defs>
+    <circle r="60" fill="url(#fg)" opacity=".55"/>
+    <path id="flstar" d="M0,-100 C6,-12 12,-6 100,0 C12,6 6,12 0,100 C-6,12 -12,6 -100,0 C-12,-6 -6,-12 0,-100Z" fill="#fff"/>
+    <rect x="-900" y="-1" width="1800" height="2" fill="#fff" opacity=".6"/>
+  </svg>
+  <div id="paperwipe" class="abs" style="background:var(--bg)"></div>
+  <div id="hdrlogo" class="abs disp" style="left:0;top:0;white-space:nowrap;font-weight:600;letter-spacing:.12em">CLASSICCC</div>
+</div>
+
+<!-- ================= SITE ================= -->
+<div id="site" class="layer">
+  <div id="gridbg"></div>
+  <div id="sitelabels"></div>
+  <div id="persp"><div id="world">
+    <div class="plane" id="plC"><div class="plabel mono">03 — LOOKBOOK</div><img src="img/pg-look.jpg"></div>
+    <div class="plane" id="plB"><div class="plabel mono">02 — PRODUCT</div><img src="img/pg-prod.jpg"></div>
+    <div class="plane" id="plD"><div class="plabel mono">00 — HOME</div><img src="img/pg-home.jpg"></div>
+    <div class="plane" id="plE"><div class="plabel mono">04 — THE STORY</div><img src="img/pg-vibes.jpg"></div>
+    <div class="plane" id="pageA">
+      <div class="plabel mono" id="pAlabel">01 — SHOP ALL</div>
+      <div class="ann"><span>FREE DELIVERY ON ORDERS ABOVE ₦150,000</span><span class="r">WHATSAPP SUPPORT <i>|</i> TRACK ORDER <i>|</i> HELP <i>|</i> <u>SHOP MODE</u> <i>|</i> <span style="opacity:.5">ADMIRE MODE</span></span></div>
+      <div class="nav" id="nav">
+        <div class="l"><span>MEN</span><span>WOMEN</span><span id="navcol">COLLECTION</span><span>LOOKBOOK</span><span>STORY</span></div>
+        <div class="logo" id="navlogo">CLASSICCC</div>
+        <div class="r">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>SEARCH</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>LOGIN</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/></svg>WISHLIST</span>
+          <span id="cartlbl"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span id="carttxt">CART (0)</span><span id="cartdot">1</span></span>
+        </div>
+      </div>
+      <div class="sec" id="shopBody">
+        <div class="search" id="sbox"><div class="in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="stype">Search your needs</span><div class="btn">SEARCH</div></div></div>
+        <div class="abs k" id="pcs" style="left:312px;top:170px">14 PIECES</div>
+        <div class="abs h1" id="shoph" style="left:312px;top:196px">SHOP ALL</div>
+        <div class="abs" id="chips" style="left:312px;top:290px"></div>
+        <div class="abs" id="seg" style="right:312px;top:206px"></div>
+        <div id="grid"></div>
+      </div>
+      <div class="sec" id="prodBody"></div>
+    </div>
+  </div></div>
+  <div id="morph"><img id="morphimg" src="../../../public/products/essence-set/2.webp"></div>
+  <div id="fly"><img src="../../../public/products/essence-set/2.webp"></div>
+  <div id="callouts"></div>
+  <div id="burst"></div>
+</div>
+
+<!-- ================= ORBIT ================= -->
+<div id="orbit" class="layer">
+  <div id="operso"><div id="oworld">
+    <div id="ocword" class="disp">CLASSICCC</div>
+    <svg id="oring" class="abs" style="left:-760px;top:-760px;overflow:visible" width="1520" height="1520" viewBox="-760 -760 1520 1520">
+      <circle r="740" fill="none" stroke="rgba(250,248,240,.28)" stroke-width="2" stroke-dasharray="3 14"/>
+      <circle r="700" fill="none" stroke="rgba(224,138,85,.5)" stroke-width="1.2"/>
+    </svg>
+  </div></div>
+  <div class="mono abs" style="left:64px;top:52px;font-size:12px;color:#8b867d">02 — THE COLLECTION</div>
+  <div class="mono abs" style="right:64px;top:52px;font-size:12px;color:#8b867d">14 PIECES · MEN · WOMEN · GIRLIE</div>
+  <div class="abs disp" id="nv" style="left:64px;top:860px;font-size:110px;line-height:.9">NEW<br>VIBES.</div>
+  <div class="abs" id="ocats" style="right:64px;top:960px;display:flex;gap:10px"></div>
+</div>
+
+<!-- ================= CHECKOUT ================= -->
+<div id="check" class="layer">
+  <div class="mono abs" style="left:200px;top:96px;font-size:12px;color:var(--muted)">03 — CHECKOUT</div>
+  <div class="abs h1" id="coh" style="left:200px;top:126px;font-size:76px">CHECK OUT IN SECONDS.</div>
+  <div id="cpersp" class="abs" style="left:0;top:0;width:1920px;height:1080px;perspective:2000px">
+    <div class="panel" id="pDel" style="left:200px;top:300px;width:700px;height:560px">
+      <div class="k abs" style="left:48px;top:44px">01 — DELIVERY</div>
+      <div class="abs" style="left:48px;top:76px;font-family:Archivo;font-stretch:112%;font-weight:700;font-size:30px">WHERE SHOULD WE SEND IT?</div>
+      <div class="abs" style="left:48px;top:130px;font-size:14px;color:var(--muted)">Choose your state — delivery anywhere in Nigeria.</div>
+      <div class="slotwin" id="slotwin"></div>
+      <div class="abs" style="left:48px;top:178px;width:604px;height:76px;pointer-events:none"></div>
+      <div class="abs" id="selbar" style="left:48px;top:254px;width:604px;height:76px;border:2px solid var(--ink)"></div>
+      <div class="abs mono" id="allstates" style="left:48px;top:450px;font-size:12px;display:flex;gap:10px">
+        <span style="border:1px solid var(--line);padding:10px 14px;background:var(--bg)">36 STATES + FCT</span>
+        <span style="border:1px solid var(--line);padding:10px 14px;background:var(--bg)">STORE PICKUP</span>
+        <span style="border:1px solid var(--line);padding:10px 14px;background:var(--bg)">TRACK YOUR ORDER</span>
+      </div>
+    </div>
+    <div class="panel" id="pSum" style="left:1000px;top:300px;width:720px;height:560px">
+      <div class="k abs" style="left:48px;top:44px">02 — ORDER SUMMARY</div>
+      <div class="abs" style="left:48px;top:84px;display:flex;gap:22px;align-items:center">
+        <div style="width:96px;height:120px;overflow:hidden"><img src="../../../public/products/essence-set/2.webp" style="width:100%;height:100%;object-fit:cover"></div>
+        <div><div style="font-weight:600;font-size:18px">The ESSENCE SET (Tee &amp; Joggers)</div><div style="color:var(--muted);font-size:14px;margin-top:6px">White &amp; Navy · Size M · Qty 1</div></div>
+        <div style="margin-left:60px;font-weight:600;font-size:18px">₦58,000</div>
+      </div>
+      <div class="abs" id="sumrows" style="left:48px;top:240px;width:624px">
+        <div class="row"><span style="color:var(--muted)">Subtotal</span><span>₦58,000</span></div>
+        <div class="row"><span style="color:var(--muted)">Delivery · <span id="delstate">Lagos</span></span><span id="delfee">₦6,000</span></div>
+        <div style="height:1px;background:var(--line);margin-top:20px"></div>
+        <div class="row" style="font-family:Archivo;font-stretch:112%;font-weight:700;font-size:30px;margin-top:18px"><span>TOTAL</span><span id="total">₦64,000</span></div>
+      </div>
+      <div id="pay" style="top:412px">PAY ₦64,000</div>
+      <div class="abs mono" style="left:48px;top:500px;font-size:11px;color:var(--muted);display:flex;gap:10px;align-items:center">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6e6a63" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg> SECURED BY PAYSTACK · CARD · TRANSFER · USSD</div>
+    </div>
+  </div>
+  <div id="modal">
+    <svg id="spin" class="abs" style="left:220px;top:70px" width="160" height="160" viewBox="-80 -80 160 160">
+      <g id="dashes"></g>
+      <circle id="okc" r="64" fill="#2f6b46"/>
+      <path id="okp" d="M-28,2 L-8,22 L30,-20" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="abs" id="mtitle" style="left:0;top:270px;width:600px;font-family:Archivo;font-stretch:112%;font-weight:700;font-size:34px">PROCESSING PAYMENT</div>
+    <div class="abs" id="msub" style="left:60px;top:326px;width:480px;font-size:16px;color:var(--muted);line-height:1.5">Hold on — Paystack is confirming your payment.</div>
+    <div class="abs mono" id="mord" style="left:0;top:420px;width:600px;font-size:12px;color:var(--clay)">ORDER CLS-8K2Q7 · PAID · PROCESSING</div>
+  </div>
+  <div id="ccallouts"></div>
+</div>
+
+<!-- ================= FINALE ================= -->
+<div id="finale" class="layer">
+  <div id="fstrip" class="abs" style="left:0;top:880px;width:1920px;height:170px"></div>
+  <div class="mono abs" id="fk" style="left:0;top:250px;width:1920px;text-align:center;font-size:16px;color:#bdb8ae">THE STORE IS NOW OPEN</div>
+  <div id="fword" class="disp"></div>
+  <div id="url"><div id="live"><b></b><span class="mono" style="letter-spacing:.2em">LIVE</span></div><span id="urltxt"></span><span id="caret" style="width:3px;height:40px;background:#faf8f0;display:block"></span></div>
+  <div class="mono abs" style="left:64px;top:52px;font-size:12px;color:#77736b">CLASSICCC — TIMELESS ELEGANCE</div>
+  <div class="mono abs" style="right:64px;top:52px;font-size:12px;color:#77736b">MOVE IN SILENCE · LET YOUR PRESENCE SPEAK</div>
+</div>
+
+<div id="cursor"><svg viewBox="0 0 34 34" width="34" height="34"><path d="M4 2 L4 28 L11 21 L16 32 L21 30 L16 19 L26 19 Z" fill="#111110" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>
+<div id="clicks"></div>
+<div id="grain"></div><div id="grain2"></div>
+</div>
+
+<script>
+// ============================================================ helpers
+const $=s=>document.querySelector(s);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const E={
+  outExpo:u=>u>=1?1:1-Math.pow(2,-10*u), inExpo:u=>u<=0?0:Math.pow(2,10*u-10),
+  inOutExpo:u=>u<=0?0:u>=1?1:u<.5?Math.pow(2,20*u-10)/2:(2-Math.pow(2,-20*u+10))/2,
+  inOutCubic:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2, outCubic:u=>1-Math.pow(1-u,3), inCubic:u=>u*u*u,
+  outBack:u=>{const c1=1.6,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2)}, outQuint:u=>1-Math.pow(1-u,5),
+  inOutQuint:u=>u<.5?16*u**5:1-Math.pow(-2*u+2,5)/2,
+};
+const show=(el,on)=>{el.style.display=on?'':'none'};
+const naira=n=>'₦'+n.toLocaleString('en-US');
+const TOTAL=35;
+let rnd=1;const rand=()=>{rnd=(rnd*16807)%2147483647;return rnd/2147483647};
+
+// ============================================================ products
+const P=[
+ ['Essence Baggy Joggers',36000,'essence-joggers/1.webp'],
+ ['CLASSICCC FLOWY',35000,'classiccc-flowy/2.webp'],
+ ['The ESSENCE SET (Tee & Joggers)',58000,'essence-set/2.webp'],
+ ['Essence Longsleeves',40000,'essence-longsleeves/1.webp'],
+ ['Essence Tee',26000,'essence-tee/1.webp'],
+ ['H/E',33000,'h-e/1.webp'],
+ ['NAVA',27000,'nava/1.webp'],
+ ['MAEVA Girlie',24000,'maeva-girlie/2.webp'],
+];
+const OP=[
+ ['FLOWY',35000,'classiccc-flowy/3.webp'],['ESSENCE TEE',26000,'essence-tee/2.webp'],['AVALON',27000,'avalon/1.webp'],
+ ['ARIS GIRLIE',24000,'aris-girlie/1.webp'],['H/E',33000,'h-e/2.webp'],['LONGSLEEVES',40000,'essence-longsleeves/2.webp'],
+ ['MAEVA',27000,'maeva/1.webp'],['ESSENCE SET',58000,'essence-set/3.webp'],['NAVA GIRLIE',24000,'nava-girlie/1.webp'],
+ ['ARIS',27000,'aris/1.webp'],['JOGGERS',36000,'essence-joggers/2.webp'],['AVALON GIRLIE',24000,'avalon-girlie/1.webp'],
+];
+
+// ============================================================ character rig
+const SK='#7b4b33',SK2='#5c3523',TEE='#f8f6f0',TEE2='#e6e2d8',NAV='#1d2742',NAV2='#141a2e',HAIR='#151110';
+function rigSVG(id,ghost){
+  const hair=[[-38,-40,15],[-22,-52,14],[-4,-56,14],[14,-52,13],[28,-42,12],[-48,-22,14],[-46,-4,13],[-30,-28,13],[-10,-38,13],[8,-36,12],[-40,10,11],[-26,-10,12]]
+    .map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${HAIR}" stroke="#111110" stroke-width="1.5"/><circle cx="${x-3}" cy="${y-4}" r="${r*.35}" fill="#2c2420"/>`).join('');
+  const arm=(n,sk,tee)=>`<g class="${n}"><path d="M-27,-6 Q-30,40 -24,70 L24,70 Q30,40 27,-6 Q0,-22 -27,-6Z" fill="${tee}"/><rect x="-25" y="62" width="50" height="11" rx="3" fill="${NAV}"/>
+     <rect x="-13" y="66" width="26" height="40" rx="12" fill="${sk}"/>
+     <g class="${n}f" transform="translate(0,100)"><rect x="-12" y="-8" width="24" height="96" rx="12" fill="${sk}"/><ellipse cx="2" cy="94" rx="14" ry="17" fill="${sk}"/></g></g>`;
+  const leg=(n,nv,logo)=>`<g class="${n}"><rect x="-38" y="-22" width="76" height="170" rx="34" fill="${nv}"/>
+     ${logo?'<text class="ns" x="8" y="64" font-family="Archivo" font-stretch="125%" font-weight="800" font-size="17" fill="#f8f6f0" text-anchor="middle" letter-spacing="1">ↄUC</text>':''}
+     <g class="${n}s" transform="translate(0,135)"><path d="M-35,-20 L35,-20 L38,118 Q0,130 -36,118Z" fill="${nv}"/><path d="M-36,104 Q0,118 38,104 L39,124 Q0,134 -37,124Z" fill="${nv===NAV?'#26325a':'#1a2340'}"/>
+     <g class="${n}ft" transform="translate(0,128)"><path d="M-30,-6 Q-36,20 -26,24 L62,24 Q74,20 68,6 Q60,-6 40,-8 L-12,-10 Z" fill="#fbfaf6"/><rect x="-30" y="18" width="100" height="8" rx="4" fill="#cfcbc1"/><path d="M8,-6 L40,-4" stroke="${NAV}" stroke-width="3"/></g></g></g>`;
+  return `<g id="${id}" class="${ghost?'ghost':''}">
+   ${ghost?'':'<ellipse class="shadow" cx="0" cy="291" rx="95" ry="11" fill="rgba(17,17,16,.16)"/>'}
+   <g class="bob">
+    <g transform="translate(-4,-188)">${arm('aB',SK2,TEE2)}</g>
+    <g transform="translate(-8,0)">${leg('lB',NAV2,false)}</g>
+    <g transform="translate(4,0)">${leg('lF',NAV,true)}</g>
+    <g class="torso">
+      <path d="M-52,-200 Q-56,-60 -50,26 L52,26 Q58,-60 50,-200 Q0,-226 -52,-200Z" fill="${TEE}"/>
+      <path class="ns" d="M-50,10 L52,10 L52,24 L-50,24Z" fill="${TEE2}" opacity=".7"/><path class="ns" d="M-48,-190 Q-52,-60 -46,20 L-30,20 Q-36,-60 -30,-196Z" fill="${TEE2}" opacity=".8"/><defs><path id="arc${id}" d="M-26,-128 Q10,-160 46,-128"/></defs><text font-family="Archivo" font-stretch="112%" font-weight="800" font-size="15" fill="${NAV}" letter-spacing="1.5"><textPath href="#arc${id}">CLASSICCC</textPath></text><text x="10" y="-108" font-family="JetBrains Mono" font-size="9" fill="${NAV}" text-anchor="middle" letter-spacing="1">DAL.26</text>
+      <rect x="-2" y="-246" width="30" height="40" rx="12" fill="${SK}"/>
+      <path d="M-6,-212 Q16,-198 40,-210" fill="none" stroke="${NAV}" stroke-width="7" stroke-linecap="round"/>
+      <g class="head" transform="translate(14,-292)">
+        <path d="M-46,-6 Q-48,-52 -2,-56 Q44,-56 48,-12 Q52,8 54,16 Q46,18 46,22 Q46,34 36,44 Q20,56 0,52 Q-40,46 -46,-6Z" fill="${SK}"/>
+        <ellipse cx="-6" cy="4" rx="9" ry="13" fill="${SK2}"/>
+        <path d="M8,-12 L56,-12 Q58,-2 52,4 L30,4 Q24,-2 20,-6 L8,-6Z" fill="#0b0b0b"/>
+        <path d="M30,-10 L54,-10" stroke="#5b6a80" stroke-width="2" opacity=".7"/>
+        <path d="M-2,-10 L10,-10" stroke="#0b0b0b" stroke-width="4"/>
+        <path d="M34,34 Q42,34 46,30" stroke="#3a2016" stroke-width="3" fill="none" stroke-linecap="round"/>
+        ${hair}
+      </g>
+    </g>
+    <g transform="translate(10,-188)">${arm('aF',SK,TEE)}</g>
+   </g></g>`;
+}
+const rigsvg=$('#rigsvg');
+rigsvg.innerHTML=rigSVG('g3',1)+rigSVG('g2',1)+rigSVG('g1',1)+rigSVG('main',0);
+const GC=['#e08a55','#b4582b','#1d2742'];
+['g1','g2','g3'].forEach((g,i)=>$('#'+g).style.setProperty('--gc',GC[i]));
+
+// walk timeline (local time tc)
+const CAD=0.8, HIPA=22, LEGL=265;
+const WALK_END=3.25, STOP=3.85;
+function vel(tc){ if(tc<WALK_END) return 1; if(tc<STOP) return 1-E.inOutCubic(seg(tc,WALK_END,STOP)); return 0; }
+// precompute phase & x
+const DT=0.002, N=Math.ceil(8/DT); const PH=new Float32Array(N), XX=new Float32Array(N);
+(function(){let p=0,x=0;for(let i=0;i<N;i++){const tc=i*DT; PH[i]=p; XX[i]=x; const v=vel(tc); p+=CAD*v*DT; x+=4*LEGL*Math.sin(HIPA*v*Math.PI/180)*CAD*v*DT;}})();
+const XSTOP=760, HIPY=588;
+const xEnd=XX[Math.round(STOP/DT)];
+function walkState(tc){
+  if(tc<0) return {p:CAD*tc, x:XSTOP-xEnd+tc*4*LEGL*Math.sin(HIPA*Math.PI/180)*CAD, v:1};
+  const i=Math.min(N-1,Math.round(tc/DT)); return {p:PH[i], x:XSTOP-xEnd+XX[i], v:vel(tc)};
+}
+function setRot(g,sel,a){const e=g.querySelector(sel); const tr=e.getAttribute('transform')||''; const base=tr.replace(/ ?rotate\([^)]*\)/,''); e.setAttribute('transform',(base+' rotate('+a.toFixed(2)+')').trim());}
+function poseRig(g,x,p,amp,reach,scale=1){
+  const ph=p*2*Math.PI;
+  const leg=(phi)=>{const hip=-HIPA*amp*Math.sin(phi); const kn=amp*(5+50*Math.pow(Math.max(0,Math.cos(phi)),1.4)); return [hip,kn,-(hip+kn)*0.85+amp*8*Math.max(0,Math.cos(phi))];};
+  const [h1,k1,f1]=leg(ph), [h2,k2,f2]=leg(ph+Math.PI);
+  setRot(g,'.lF',h1); setRot(g,'.lFs',k1); setRot(g,'.lFft',f1);
+  setRot(g,'.lB',h2); setRot(g,'.lBs',k2); setRot(g,'.lBft',f2);
+  let aF=18*amp*Math.sin(ph), eF=-(10+18*amp*Math.max(0,-Math.sin(ph)));
+  const aB=18*amp*Math.sin(ph+Math.PI), eB=-(10+18*amp*Math.max(0,-Math.sin(ph+Math.PI)));
+  const r=E.inOutCubic(reach); aF=lerp(aF,-82,r); eF=lerp(eF,-6,r);
+  setRot(g,'.aF',aF); setRot(g,'.aFf',eF); setRot(g,'.aB',aB); setRot(g,'.aBf',eB);
+  const bob=-5*amp*Math.cos(2*ph) - 4*amp;
+  g.querySelector('.bob').setAttribute('transform',`translate(0,${bob.toFixed(2)}) rotate(${(2.5*amp+1.5*r).toFixed(2)},0,290)`);
+  setRot(g,'.head',-2*r);
+  g.setAttribute('transform',`translate(${x.toFixed(2)},${HIPY}) scale(${scale})`);
+}
+// dot position = hand at full reach (computed geometrically)
+const shoulder={x:XSTOP+10, y:HIPY-188+1.5};
+const DOT={x:XSTOP+10+  (100*Math.sin(82*Math.PI/180)+92*Math.sin(88*Math.PI/180)) , y:HIPY-188+ (100*Math.cos(82*Math.PI/180)+92*Math.cos(88*Math.PI/180))+6};
+// pills
+const PILLS=[['FASHION',170,150,0.9],['STYLE',1290,300,1.35],['THE ESSENCE SET',1120,660,1.8],['TIMELESS ELEGANCE',1180,150,2.25],['MEN · WOMEN · GIRLIE',1440,500,2.7]];
+const search='<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+$('#pills').innerHTML=PILLS.map(([t,x,y],i)=>`<div class="pill mono" id="pl${i}" style="left:${x}px;top:${y}px">${t}${search}</div>`).join('');
+// ruler
+$('#ruler').innerHTML=Array.from({length:35},(_,i)=>`<div class="abs" style="left:${i%5?6:0}px;top:${i*20}px;width:${i%5?6:12}px;height:1px;background:rgba(17,17,16,.35)"></div>`).join('');
+$('#dotrings').innerHTML=Array.from({length:4},(_,i)=>`<div class="ring" id="dr${i}"></div>`).join('');
+$('#ripples').innerHTML=Array.from({length:6},(_,i)=>`<div class="ring" id="rp${i}" style="border-color:rgba(17,17,16,.35)"></div>`).join('');
+
+// ============================================================ brand
+const WORD='CLASSICCC';
+$('#word').innerHTML=[...WORD].map(c=>`<span><i>${c}</i></span>`).join('');
+$('#fword').innerHTML=[...WORD].map(c=>`<span><i>${c}</i></span>`).join('');
+const TAGW="WE DON'T BELIEVE IN DRESSING TO BE NOTICED. WE BELIEVE IN DRESSING WITH A PRESENCE THAT CANNOT BE IGNORED.".split(' ');
+$('#tag').innerHTML='<div style="width:1100px;margin:0 auto;line-height:1.35">'+TAGW.map((w,i)=>(i===8?'<br>':'')+`<span style="display:inline-block;margin:0 .22em;${w==='PRESENCE'?'color:#e08a55':''}">${w}</span>`).join('')+'</div>';
+
+// ============================================================ shop
+$('#chips').innerHTML=['ALL','TRENDING','SALE','SHIRTS','T-SHIRTS','TROUSERS','CO-ORD SETS'].map((c,i)=>`<span class="chip ${i?'':'on'}">${c}</span>`).join('');
+$('#seg').innerHTML=['ALL','MEN','WOMEN'].map((c,i)=>`<span class="chip ${i?'':'on'}">${c}</span>`).join('');
+const heart='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/></svg>';
+const GX=i=>312+(i%4)*330, GY=i=>380+Math.floor(i/4)*462;
+$('#grid').innerHTML=P.map(([n,pr,im],i)=>`<div class="card" id="c${i}" style="left:${GX(i)}px;top:${GY(i)}px"><div class="im"><img src="../../../public/products/${im}"><div class="heart">${heart}</div></div><div class="cap"><span>${n}</span><b>${naira(pr)}</b></div></div>`).join('');
+// product body
+$('#prodBody').innerHTML=`
+ <div class="abs k" style="left:312px;top:30px">‹ SHOP / CO-ORD SETS</div>
+ ${['essence-set/2.webp','essence-set/3.webp','essence-set/4.webp','essence-set/1.webp'].map((s,i)=>`<div class="thumb" id="th${i}" style="top:${74+i*112}px"><img src="../../../public/products/${s}"></div>`).join('')}
+ <div class="abs" id="pimg" style="left:404px;top:74px;width:600px;height:750px"></div>
+ <div class="abs h1" id="ptitle" style="left:1056px;top:84px;font-size:50px;line-height:1.02">THE ESSENCE SET<br>(TEE &amp; JOGGERS)</div>
+ <div class="abs" id="pprice" style="left:1056px;top:206px;font-size:24px;font-weight:600">₦58,000</div>
+ <div class="abs" id="pdesc" style="left:1056px;top:252px;width:520px;font-size:15px;line-height:1.7;color:#4c4943">Made to be worn together, but can be sold separately: a white ringer tee with a navy trim and the arched CLASSICCC DAL.26 print, with navy blue joggers carrying the CCC logo.</div>
+ <div class="abs k" id="pcol" style="left:1056px;top:378px">CHOOSE YOUR COLOR</div>
+ <div class="abs" id="psw" style="left:1056px;top:404px;width:40px;height:40px;background:#1d2742;box-shadow:0 6px 0 -3px #b4582b"></div>
+ <div class="abs k" id="psz" style="left:1056px;top:486px">CHOOSE YOUR SIZE</div>
+ <div class="abs" id="sizes" style="left:1056px;top:514px">${['S','M','L','XL','XXL'].map(s=>`<span class="size" id="sz${s}">${s}</span>`).join('')}</div>
+ <div class="abs" id="qty" style="left:1056px;top:592px;width:128px;height:58px;border:1px solid var(--ink);display:flex;align-items:center;justify-content:space-around;font-size:16px"><span>−</span><span>1</span><span>+</span></div>
+ <div class="addbtn" id="addbtn" style="left:1196px;top:592px;width:340px"><span id="addtxt">ADD TO YOUR SHOPPING BAG</span></div>
+ <div class="abs" id="pheart" style="left:1548px;top:592px;width:60px;height:58px;background:var(--ink);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#faf8f0" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/></svg></div>
+ <div class="acc" id="acc1" style="top:676px">DELIVERY <span>⌄</span></div>
+ <div class="acc" id="acc2" style="top:734px">REFUNDS <span>⌄</span></div>`;
+$('#callouts').innerHTML=[['01','PICK YOUR SIZE'],['02','ADD TO YOUR BAG'],['03','IT LANDS IN YOUR CART']].map(([n,t],i)=>`<div class="callout mono" id="co${i}"><div class="ln" style="width:70px"></div><div class="n">${n}</div><span>${t}</span></div>`).join('');
+$('#sitelabels').innerHTML=[['SHOP · ADMIRE MODE',140,120],['14 PIECES',1560,140],['MEN · WOMEN · GIRLIE',1500,930],['NEW DROPS — SS26',150,960]].map(([t,x,y],i)=>`<div class="mono abs" id="sl${i}" style="left:${x}px;top:${y}px;font-size:13px;color:#e08a55;display:flex;gap:12px;align-items:center"><span style="width:8px;height:8px;background:#e08a55;border-radius:50%;display:block"></span>${t}</div>`).join('');
+$('#clicks').innerHTML=Array.from({length:8},(_,i)=>`<div class="click" id="ck${i}"></div>`).join('');
+
+// ============================================================ orbit
+$('#oworld').insertAdjacentHTML('beforeend',OP.map(([n,pr,im],i)=>`<div class="oc" id="o${i}"><div class="im"><img src="../../../public/products/${im}"></div><div class="cp mono"><span>${n}</span><span>${naira(pr)}</span></div></div>`).join(''));
+const starSVG=(id,s)=>`<svg class="star" id="${id}" width="${s}" height="${s}" viewBox="-50 -50 100 100" style="left:${-s/2}px;top:${-s/2}px"><defs><linearGradient id="sg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#9d9a93"/><stop offset="1" stop-color="#f2efe8"/></linearGradient></defs><path d="M0,-50 C4,-8 8,-4 50,0 C8,4 4,8 0,50 C-4,8 -8,4 -50,0 C-8,-4 -4,-8 0,-50Z" fill="url(#sg${id})"/></svg>`;
+const STARS=[[ -620,-300,-200,70],[640,-320,150,54],[-520,300,260,44],[560,260,-300,80],[0,-420,-500,40],[-120,380,400,30]];
+$('#oworld').insertAdjacentHTML('beforeend',STARS.map((s,i)=>`<div id="sw${i}" class="abs" style="transform-style:preserve-3d">${starSVG('st'+i,s[3])}</div>`).join(''));
+$('#ocats').innerHTML=['MEN','WOMEN','GIRLIE','CO-ORD SETS'].map(c=>`<span class="mono" style="border:1px solid rgba(250,248,240,.35);padding:10px 16px;font-size:12px;border-radius:20px">${c}</span>`).join('');
+
+// ============================================================ checkout
+const STATES=['ABIA','ANAMBRA','BAUCHI','BENUE','DELTA','EBONYI','EDO','EKITI','ENUGU','FCT — ABUJA','GOMBE','IMO','KADUNA','KANO','KWARA','LAGOS','NASARAWA','OGUN','ONDO','OSUN','OYO','PLATEAU','RIVERS'];
+$('#slotwin').innerHTML=STATES.map((s,i)=>`<div class="slot" id="ss${i}" style="top:${i*76}px"><span>${s}</span><span class="mono" style="font-size:12px;color:#8a867d">${s==='LAGOS'?'SELECTED':''}</span></div>`).join('');
+$('#dashes').innerHTML=Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2;return `<rect x="-6" y="-70" width="12" height="22" rx="6" fill="#111110" transform="rotate(${i*30})"/>`}).join('');
+$('#ccallouts').innerHTML=[['01','CHOOSE YOUR STATE'],['02','PAY SECURELY WITH PAYSTACK'],['03','CONFIRMED — CHECK YOUR EMAIL']].map(([n,t],i)=>`<div class="callout mono" id="cc${i}"><div class="n">${n}</div><span>${t}</span></div>`).join('');
+
+// ============================================================ finale strip
+const STRIP=['essence-set/5.webp','classiccc-flowy/1.webp','essence-tee/4.webp','nava/1.webp','essence-longsleeves/6.webp','avalon-girlie/1.webp','h-e/3.webp','maeva/1.webp','essence-joggers/3.webp','aris-girlie/1.webp','essence-tee/5.webp','classiccc-flowy/6.webp','nava-girlie/1.webp','essence-longsleeves/4.webp','aris/1.webp','maeva-girlie/1.webp'];
+$('#fstrip').innerHTML=[...STRIP,...STRIP].map((s,i)=>`<div class="strip" id="fs${i}" style="left:${i*152}px"><img src="../../../public/products/${s}"></div>`).join('');
+
+// ============================================================ measurements
+let M={};
+function measure(){
+  const r=e=>{const b=$(e).getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height,cx:b.left+b.width/2,cy:b.top+b.height/2}};
+  // pageA untransformed at this point
+  M.cart=r('#cartlbl'); M.M=r('#szM'); M.add=r('#addbtn'); M.card=r('#c2 .im'); M.pimg={x:404,y:116+74,w:600,h:750};
+  M.navlogo=r('#navlogo'); M.pay=r('#pay');
+}
+
+// ============================================================ cursor
+const CUR=$('#cursor');
+function cursorAt(x,y,on){CUR.style.display=on?'':'none';CUR.style.transform=`translate(${x-4}px,${y-2}px)`;}
+function clickFx(i,x,y,t,t0){const e=$('#ck'+i);const u=seg(t,t0,t0+.55);show(e,u>0&&u<1);const r=8+60*E.outCubic(u);e.style.cssText+=`;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;opacity:${1-u}`;}
+function path(t,keys){ // keys: [t,x,y] piecewise with easing
+  if(t<=keys[0][0]) return keys[0].slice(1);
+  for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1]; if(t<=b[0]){const u=E.inOutCubic(seg(t,a[0],b[0])); const mx=(a[1]+b[1])/2+(b[2]-a[2])*.12, my=(a[2]+b[2])/2-(b[1]-a[1])*.08; // slight arc
+      const x=(1-u)*(1-u)*a[1]+2*(1-u)*u*mx+u*u*b[1], y=(1-u)*(1-u)*a[2]+2*(1-u)*u*my+u*u*b[2]; return [x,y];}}
+  return keys[keys.length-1].slice(1);
+}
+
+// ============================================================ RENDER
+const L={void:$('#void'),brand:$('#brand'),site:$('#site'),orbit:$('#orbit'),check:$('#check'),finale:$('#finale')};
+const T={
+  walkEnd:4.75, brand0:5.7, site0:9.7, prod0:14.5, orbit0:19.6, check0:24.8, fin0:29.6, collapse0:33.2, end:35
+};
+function tcode(t){const f=Math.floor((t%1)*30);const s=Math.floor(t);return `00:${String(s).padStart(2,'0')}:${String(f).padStart(2,'0')}`}
+
+function renderVoid(t){
+  // void visible: [0, 5.7) and [33.2, 35]
+  const tc = t>=T.collapse0 ? t-TOTAL : t;  // character local time (negative near loop end)
+  const ws=walkState(tc);
+  const reach=seg(tc,3.85,4.5);
+  const main=$('#main');
+  poseRig(main,ws.x,ws.p,ws.v,reach);
+  // ghosts
+  [['g1',.09,.11],['g2',.18,.06],['g3',.27,.03]].forEach(([g,dt,op])=>{const s=walkState(tc-dt);poseRig($('#'+g),s.x-0,s.p,s.v,seg(tc-dt,3.85,4.5));$('#'+g).style.opacity=(op*ws.v*seg(tc,0.3,1.0)).toFixed(3);});
+  main.querySelector('.shadow').setAttribute('transform',`translate(0,0) scale(${1-0.08*Math.abs(Math.sin(ws.p*2*Math.PI))},1)`);
+  // ripples on footfalls: landing when phase*2 crosses .25 marks (cos goes 0 from + side)
+  let k=0;
+  for(let j=0;j<6;j++){const e=$('#rp'+j);e.style.display='none';}
+  const pnow=ws.p; const lastLand=Math.floor((pnow-0.25)*2); // index
+  for(let n=lastLand;n>lastLand-3&&n>=0&&k<6;n--){
+    const pl=0.25+n/2; // landing phase
+    // find time of landing via search
+    let lo=0,hi=Math.max(0,tc); for(let it=0;it<30;it++){const m=(lo+hi)/2; if(walkState(m).p<pl) lo=m; else hi=m;}
+    const age=tc-hi; if(age<0||age>1.0||hi<=0) continue;
+    const s=walkState(hi); const fx=s.x+LEGL*Math.sin(HIPA*s.v*Math.PI/180)+20;
+    const e=$('#rp'+(k++)); const u=age/1.0; const rx=20+160*E.outCubic(u), ry=rx*.16;
+    e.style.cssText=`display:block;border-color:rgba(17,17,16,${(.45*(1-u)).toFixed(3)});left:${fx-rx}px;top:${880-ry}px;width:${2*rx}px;height:${2*ry}px`;
+  }
+  // pills
+  PILLS.forEach(([txt,x,y,t0],i)=>{const e=$('#pl'+i); const u=seg(tc,t0,t0+.6), out=seg(tc,4.2,4.7);
+    const s=E.outBack(u)*(1-E.inCubic(out)); show(e,s>0.001);
+    e.style.transform=`translateY(${(-14*Math.sin((tc+i)*1.3)-30*out).toFixed(1)}px) scale(${s.toFixed(3)})`; e.style.opacity=cl(u*3)*(1-out);});
+  // tracking box
+  const tr=$('#track'); const tu=seg(tc,1.2,1.7)*(1-seg(tc,4.3,4.7)); show(tr,tu>0);
+  if(tu>0){const pad=E.outCubic(tu); const bx=ws.x-120, by=HIPY-380, bw=240+60*(1-pad), bh=690;
+    tr.style.cssText=`display:block;left:${bx-30*(1-pad)}px;top:${by}px;width:${bw}px;height:${bh}px;opacity:${tu}`;
+    $('#trackxy').textContent=`X ${Math.round(ws.x)}  Y ${HIPY}  V ${(ws.v*1.2).toFixed(2)}M/S`;}
+  // dot + rings
+  const dw=$('#dotwrap'); dw.style.transform=`translate(${DOT.x}px,${DOT.y}px)`;
+  const touch=4.5;
+  const inT = (t>=T.collapse0)? t : t; // dot present whole time in void
+  const pulseT = (t>=T.collapse0? t-TOTAL : t);
+  for(let i=0;i<4;i++){const e=$('#dr'+i); let u, r;
+    if(pulseT<touch){u=((pulseT+5+i*0.4)%1.6)/1.6; if(i>1){e.style.display='none';continue;}}
+    else {u=seg(pulseT,touch+i*0.07,touch+0.6+i*0.07);}
+    r=13+ (pulseT<touch? 34*E.outCubic(u) : 140*E.outCubic(u)); e.style.cssText=`display:block;left:${-r}px;top:${-r}px;width:${2*r}px;height:${2*r}px;opacity:${(1-u)*.6}`;}
+  const dotS = 1+0.5*Math.sin(Math.PI*seg(pulseT,touch-0.08,touch+0.25));
+  $('#dot').style.transform=`scale(${dotS})`;
+  $('#dotlbl').style.opacity=(1-seg(pulseT,4.0,4.3))*seg(t>=T.collapse0? t: t+99, T.collapse0+0.9, T.collapse0+1.3);
+  // invert circle
+  const inv=$('#inv'); const eu=seg(t,4.75,5.7); show(inv,t<T.brand0&&eu>0);
+  if(eu>0&&t<T.brand0){const r=13+2300*E.inOutExpo(eu); inv.style.cssText=`display:block;left:${DOT.x-r}px;top:${DOT.y-r}px;width:${2*r}px;height:${2*r}px`; $('#dot').style.opacity=0;} else $('#dot').style.opacity=1;
+  const dz=seg(t,4.95,5.6); const zs=E.inOutCubic(dz);
+  $('#rigsvg').style.opacity=(t<T.brand0)?(1-zs).toFixed(3):1; $('#rigsvg').style.transformOrigin=`${DOT.x}px ${DOT.y}px`; $('#rigsvg').style.transform=(t<T.brand0)?`scale(${1+0.35*zs})`:'';
+  $('#tc').textContent=tcode(t);
+  $('#scenelbl').textContent= tc<3.8?'SCENE 01 — THE WALK':'SCENE 02 — THE TOUCH';
+  $('#vhud').style.opacity=seg(t>=T.collapse0? t-T.collapse0 : t+10, .9, 1.4);
+}
+
+function renderBrand(t){
+  const b=t-T.brand0;
+  // counter
+  const cu=E.inOutCubic(seg(b,0.1,1.5)); $('#counter').textContent=String(Math.round(cu*100)).padStart(3,'0');
+  $('#bline').style.width=(1792*cu)+'px';
+  const fadeHud=1-seg(b,3.2,3.6);
+  ['#counter','#bline','#mis'].forEach(s=>$(s).style.opacity=fadeHud);
+  // word
+  const spans=[...$('#word').children];
+  const morph=E.inOutQuint(seg(b,3.2,4.1));
+  spans.forEach((sp,i)=>{const u=E.outExpo(seg(b,0.55+i*0.06,1.35+i*0.06)); sp.firstChild.style.transform=`translateY(${(1-u)*105}%)`;});
+  // word position/scale -> into nav logo
+  const w=$('#word'); const fs0=250;
+  const target=M.navlogo; // css px rect of nav logo inside page
+  const scale=lerp(1,31/fs0,morph); const ty=lerp(330, target.y+ (target.h-31)/2 -6, morph);
+  w.style.transform=`translateY(${ty}px) scale(${scale})`; w.style.transformOrigin='50% 0';
+  w.style.letterSpacing=lerp(0.0,0.12,morph)+'em';
+  w.style.color= seg(b,3.15,3.9)>0.18? '#111110':'#faf8f0';
+  w.style.opacity = 1-seg(b,4.0,4.05);
+  // flare sweeps across word
+  const fu=seg(b,1.5,2.4); const fl=$('#flare'); show(fl,fu>0&&fu<1);
+  fl.style.left=lerp(300,1640,E.inOutCubic(fu))+'px'; fl.style.top='455px'; fl.style.opacity=Math.sin(Math.PI*fu); fl.style.transform=`scale(${0.6+0.8*Math.sin(Math.PI*fu)})`; $('#flstar').setAttribute('transform',`rotate(${fu*90})`);
+  // tagline words
+  const tw=[...$('#tag').firstChild.children]; tw.forEach((e,i)=>{const u=E.outCubic(seg(b,1.9+i*0.045,2.4+i*0.045)); e.style.opacity=u*(1-seg(b,3.0,3.3)); e.style.transform=`translateY(${(1-u)*24}px)`; e.style.filter='';});
+  // paper wipe (circle from center) under the word
+  const pu=E.inOutExpo(seg(b,3.15,3.9)); const pw=$('#paperwipe'); show(pw,pu>0);
+  const r=pu*1150; pw.style.cssText=`display:${pu>0?'block':'none'};background:var(--bg);left:${960-r}px;top:${540-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%`;
+  $('#hdrlogo').style.display='none';
+}
+
+function pageTransform(t){
+  // 3D pull back of pageA & stack
+  const s=t-T.site0;
+  const pull=E.inOutQuint(seg(s,2.1,3.0)), back=E.inOutQuint(seg(s,3.9,4.5));
+  const k=pull*(1-back);
+  const drift=Math.sin(s*1.1)*1.5*k;
+  return {k, sc:lerp(1,0.52,k), ry:lerp(0,-26,k)+drift, rx:lerp(0,9,k), tx:lerp(0,-130,k), tz:0};
+}
+
+function renderSite(t){
+  const s=t-T.site0, pr=t-T.prod0;
+  const pt=pageTransform(t);
+  const pA=$('#pageA');
+  pA.style.transform=`translateX(${pt.tx}px) rotateX(${pt.rx}deg) rotateY(${pt.ry}deg) scale(${pt.sc})`;
+  // stacked other pages
+  [['#plD',1],['#plB',2],['#plC',3],['#plE',4]].forEach(([id,i])=>{const e=$(id); const k=pt.k; show(e,k>0.01);
+    const off=E.outCubic(seg(s,2.3+Math.abs(i)*0.08,3.1+Math.abs(i)*0.08))*(1-E.inOutQuint(seg(s,3.8,4.3)));
+    e.style.transform=`translateX(${pt.tx+ i*340*off}px) translateY(${-i*50*off}px) translateZ(${-i*460*off}px) rotateX(${pt.rx}deg) rotateY(${pt.ry}deg) scale(${pt.sc})`; e.style.opacity=cl(off*1.4);});
+  $('#pAlabel').style.opacity=pt.k; [...document.querySelectorAll('.plabel')].forEach(e=>e.style.fontSize=(22/Math.max(.5,pt.sc))+'px');
+  [...document.querySelectorAll('#sitelabels>div')].forEach((e,i)=>{const u=seg(s,2.6+i*0.12,3.0+i*0.12)*(1-seg(s,3.8,4.0)); e.style.opacity=u; e.style.transform=`translateY(${(1-u)*14}px)`;});
+  // shop build
+  const navU=E.outExpo(seg(s,0,0.6));
+  $('.ann').style.transform=`translateY(${(1-navU)*-36}px)`;
+  [...$('#nav .l').children,...$('#nav .r').children].forEach((e,i)=>{const u=E.outExpo(seg(s,0.05+i*0.04,0.6+i*0.04)); e.style.opacity=u; e.style.transform=`translateY(${(1-u)*-14}px)`;});
+  $('#navlogo').style.opacity = s>0?1:0;
+  const sh=$('#shopBody'), pb=$('#prodBody');
+  const inProd=pr>=0;
+  // shop elements
+  const su=E.outExpo(seg(s,0.25,0.9)); $('#sbox').style.cssText+=`;opacity:${su};transform:translateY(${(1-su)*30}px)`;
+  const q='Essence set'; const tq=Math.floor(cl((s-1.0)/0.5)*q.length); $('#stype').textContent=tq>0? q.slice(0,tq)+(Math.floor(s*4)%2?'|':''):'Search your needs'; $('#stype').style.color=tq>0?'#111':'#8a867d';
+  if(s>1.9) $('#stype').textContent='Search your needs', $('#stype').style.color='#8a867d';
+  const hu=E.outExpo(seg(s,0.4,1.0)); $('#shoph').style.clipPath=`inset(0 ${100-hu*100}% 0 0)`; $('#pcs').style.opacity=hu;
+  [...$('#chips').children,...$('#seg').children].forEach((e,i)=>{const u=E.outBack(seg(s,0.5+i*0.04,0.95+i*0.04)); e.style.transform=`scale(${u})`;});
+  P.forEach((_,i)=>{const e=$('#c'+i); const u=seg(s,0.65+i*0.09,1.35+i*0.09); const ue=E.outExpo(u);
+    e.style.opacity=cl(u*2.5); e.style.transform=`perspective(900px) translateY(${(1-ue)*120}px) rotateX(${(1-ue)*-50}deg) scale(${0.85+0.15*ue})`;
+    // hover lift on essence set before click
+    if(i===2){const hv=seg(t,T.prod0-0.6,T.prod0-0.3); e.style.transform+=` translateY(${-8*hv}px)`; e.querySelector('.im').style.boxShadow=`0 ${20*hv}px ${40*hv}px rgba(0,0,0,${.18*hv})`;}
+  });
+  // transition to product: fade grid, morph image
+  const mo=E.inOutExpo(seg(pr,0.0,0.75));
+  show(sh,!inProd||mo<1); show(pb,inProd);
+  if(inProd){
+    [...$('#grid').children].forEach((e,i)=>{ if(i===2){e.style.opacity=0;return;} const d=Math.hypot(GX(i)-GX(2),GY(i)-GY(2))/900; e.style.opacity=cl(1-seg(pr,0+d*0.1,0.3+d*0.1)*1.0); e.style.transform+=` scale(${1-0.1*seg(pr,0,0.35)})`;});
+    ['#sbox','#shoph','#pcs','#chips','#seg'].forEach(q=>$(q).style.opacity=1-seg(pr,0,0.25));
+  }
+  const mEl=$('#morph'); show(mEl,inProd);
+  if(inProd){const a=M.card,b=M.pimg; mEl.style.cssText=`display:block;left:${lerp(a.x,b.x,mo)}px;top:${lerp(a.y,b.y,mo)}px;width:${lerp(a.w,b.w,mo)}px;height:${lerp(a.h,b.h,mo)}px;box-shadow:0 ${40*Math.sin(Math.PI*mo)}px ${80*Math.sin(Math.PI*mo)}px rgba(0,0,0,.25)`;
+    // slow ken-burns
+    $('#morphimg').style.transform=`scale(${1+0.04*seg(pr,0.7,5)})`;
+    const items=['#ptitle','#pprice','#pdesc','#pcol','#psw','#psz','#sizes','#qty','#addbtn','#pheart','#acc1','#acc2','.k'];
+    ['#ptitle','#pprice','#pdesc','#pcol','#psw','#psz','#sizes','#qty','#addbtn','#pheart','#acc1','#acc2'].forEach((q,i)=>{const u=E.outExpo(seg(pr,0.45+i*0.045,1.05+i*0.045)); const e=$(q); e.style.opacity=u; e.style.transform=`translateX(${(1-u)*60}px)`;});
+    for(let i=0;i<4;i++){const u=E.outExpo(seg(pr,0.55+i*0.06,1.0+i*0.06)); $('#th'+i).style.opacity=u; $('#th'+i).style.transform=`translateY(${(1-u)*30}px)`;}
+    // size M select
+    const sel=pr>=1.85; const szM=$('#szM'); szM.style.background=sel?'#111110':''; szM.style.color=sel?'#faf8f0':''; szM.style.transform=`scale(${1-0.12*Math.sin(Math.PI*seg(pr,1.8,2.0))})`;
+    // add button
+    const added=pr>=2.65; const ab=$('#addbtn'); ab.style.background= added? (pr<3.6? '#b4582b':'#111110'):'#111110';
+    $('#addtxt').textContent= added&&pr<3.6? '✓  ADDED TO YOUR BAG':'ADD TO YOUR SHOPPING BAG';
+    ab.style.transform+=` scale(${1-0.05*Math.sin(Math.PI*seg(pr,2.6,2.8))})`;
+  } else { [...$('#grid').children].forEach(e=>{}); }
+  // fly to cart
+  const fly=$('#fly'); const fu=seg(pr,2.7,3.4); show(fly,fu>0&&fu<1);
+  if(fu>0&&fu<1){const a={x:M.add.cx,y:M.add.y}, b={x:M.cart.cx,y:M.cart.cy}; const u=E.inOutCubic(fu);
+    const x=(1-u)*(1-u)*(a.x-45)+2*(1-u)*u*(a.x+60)+u*u*(b.x-45), y=(1-u)*(1-u)*(a.y-112)+2*(1-u)*u*(a.y-560)+u*u*(b.y-56);
+    fly.style.cssText=`display:block;left:${x}px;top:${y}px;transform:scale(${1-0.8*u}) rotate(${u*-20}deg);opacity:${1-seg(fu,.85,1)}`;}
+  const has=pr>=3.4; $('#carttxt').textContent=has?'CART (1)':'CART (0)'; $('#cartdot').style.display=has?'flex':'none';
+  $('#cartlbl').style.transform=`scale(${1+0.35*Math.sin(Math.PI*seg(pr,3.35,3.7))})`;
+  // callouts
+  const co=[[M.M.x+M.M.w+190,M.M.cy,1.6,2.9],[M.add.x+M.add.w+90,M.add.cy+70,2.4,3.6],[M.cart.x-380,M.cart.cy+70,3.4,4.6]];
+  co.forEach(([x,y,a,b],i)=>{const e=$('#co'+i); const u=E.outExpo(seg(pr,a,a+.5))*(1-seg(pr,b,b+.3)); show(e,u>0.001); e.style.left=x+'px'; e.style.top=(y-15)+'px'; e.style.opacity=u; e.querySelector('.ln').style.width=(70*u)+'px';});
+  // cursor
+  let cur=null;
+  if(s>2.9 && pr<0){ cur=path(t,[[T.site0+2.9,1500,1150],[T.prod0-0.45,M.card.cx+20,M.card.cy+30],[T.prod0,M.card.cx+20,M.card.cy+30]]); }
+  if(pr>=0 && pr<4.9){ cur=path(t,[[T.prod0,M.card.cx+20,M.card.cy+30],[T.prod0+1.0,1250,700],[T.prod0+1.75,M.M.cx+6,M.M.cy+6],[T.prod0+2.2,M.M.cx+6,M.M.cy+6],[T.prod0+2.6,M.add.cx,M.add.cy+8],[T.prod0+3.4,M.add.cx,M.add.cy+8],[T.prod0+4.2,M.cart.cx,M.cart.cy+6],[T.prod0+5,M.cart.cx,M.cart.cy+6]]); }
+  if(cur) cursorAt(cur[0],cur[1],true); else cursorAt(0,0,false);
+  clickFx(0,M.card.cx+20,M.card.cy+30,t,T.prod0-0.05);
+  clickFx(1,M.M.cx+6,M.M.cy+6,t,T.prod0+1.8);
+  clickFx(2,M.add.cx,M.add.cy+8,t,T.prod0+2.6);
+  clickFx(3,M.cart.cx,M.cart.cy+6,t,T.prod0+4.3);
+  // burst from cart to orbit
+  const bu=E.inOutExpo(seg(pr,4.35,5.1)); const be=$('#burst'); show(be,bu>0);
+  if(bu>0){const r=10+2300*bu; be.style.cssText=`display:block;left:${M.cart.cx-r}px;top:${M.cart.cy-r}px;width:${2*r}px;height:${2*r}px`;}
+}
+
+function renderOrbit(t){
+  const o=t-T.orbit0;
+  const col=E.inExpo(seg(o,4.2,5.1));
+  const intro=E.outExpo(seg(o,0,1.4));
+  const ang=o*24 + 720*E.inCubic(seg(o,4.0,5.2)) - 90*(1-intro);
+  const R=lerp(1600,860,intro)*(1-col);
+  const tilt=-9;
+  $('#oworld').style.transform=`translateZ(-700px) rotateX(${tilt}deg) translateY(${lerp(80,0,intro)}px) scale(${1-0.3*col})`;
+  OP.forEach((_,i)=>{const a=(i/OP.length*360+ang)*Math.PI/180; const x=Math.sin(a)*R, z=Math.cos(a)*R, y=Math.sin(a*2+o)*30;
+    const e=$('#o'+i); const depth=(Math.cos(a)+1)/2;
+    e.style.transform=`translate3d(${x}px,${y}px,${z}px) rotateY(${Math.sin(a)*18}deg)`;
+    e.style.opacity=(0.35+0.65*depth)*cl(intro*1.5)*(1-seg(o,4.8,5.1));});
+  $('#ocword').style.transform=`translateZ(-40px) scale(${1+0.6*col})`; $('#ocword').style.opacity=intro*(1-col);
+  $('#oring').style.transform=`rotateX(78deg) rotateZ(${o*20}deg) scale(${lerp(1.6,1,intro)*(1-col)})`; $('#oring').style.opacity=intro*0.9;
+  STARS.forEach(([x,y,z,sz],i)=>{const e=$('#sw'+i); e.style.transform=`translate3d(${x*(1-col)}px,${y*(1-col)+Math.sin(o*1.2+i)*20}px,${z}px)`; $('#st'+i).style.transform=`rotate(${o*40*(i%2?1:-1)}deg) scale(${(0.7+0.3*Math.sin(o*3+i))*intro})`;});
+  const nv=E.outExpo(seg(o,0.6,1.4))*(1-seg(o,4.2,4.6)); $('#nv').style.clipPath=`inset(0 ${100-nv*100}% 0 0)`;
+  [...$('#ocats').children].forEach((e,i)=>{const u=E.outBack(seg(o,1.0+i*0.08,1.4+i*0.08))*(1-seg(o,4.2,4.5)); e.style.transform=`scale(${u})`;});
+  // white flash into checkout handled by check layer clip
+}
+
+function renderCheck(t){
+  const c=t-T.check0;
+  const L1=$('#check');
+  const open=E.inOutExpo(seg(c,-0.4,0.35)); L1.style.clipPath=`circle(${open*1200}px at 960px 540px)`;
+  const pin=E.outExpo(seg(c,0.15,1.0)), pin2=E.outExpo(seg(c,0.3,1.15));
+  const drift=Math.sin(c*0.8);
+  $('#pDel').style.transform=`translateY(${(1-pin)*160}px) rotateY(${8+drift*1.5}deg) rotateX(${(1-pin)*20}deg)`; $('#pDel').style.opacity=pin;
+  $('#pSum').style.transform=`translateY(${(1-pin2)*160}px) rotateY(${-8+drift*1.5}deg) rotateX(${(1-pin2)*20}deg)`; $('#pSum').style.opacity=pin2;
+  const hu=E.outExpo(seg(c,0.1,0.8)); $('#coh').style.clipPath=`inset(0 ${100-hu*100}% 0 0)`;
+  // slot machine: scroll to LAGOS (index 15) at top+76 (selected row = 2nd)
+  const li=STATES.indexOf('LAGOS'); const su=E.outQuint(seg(c,0.6,2.0)); const off=lerp(-(0)*76, -(li-1)*76, su) + (1-su)*0;
+  const sp=lerp(0,1,su);
+  STATES.forEach((s,i)=>{const e=$('#ss'+i); const y=i*76+off; const center=76; const d=Math.abs(y-center)/76;
+    e.style.top=y+'px'; e.style.opacity=cl(1-d*0.45); e.style.color= (d<0.5&&su>0.95)?'#111110':'#8a867d'; e.querySelector('.mono').style.opacity=su>0.97?1:0;});
+  $('#selbar').style.borderColor= su>0.97? '#b4582b':'#111110';
+  // pay
+  const clickT=2.5;
+  $('#pay').style.background= c>clickT? '#b4582b':'#111110';
+  $('#pay').style.transform=`scale(${1-0.05*Math.sin(Math.PI*seg(c,clickT-0.05,clickT+0.15))})`;
+  // modal
+  const mo=E.outBack(seg(c,clickT+0.15,clickT+0.6))*(1-E.inCubic(seg(t,T.fin0+0.0,T.fin0+0.35)));
+  const md=$('#modal'); show(md,mo>0.001); md.style.transform=`scale(${mo})`; md.style.opacity=cl(mo*1.5);
+  const ok=seg(c,clickT+1.0,clickT+1.4);
+  $('#dashes').style.display= ok>0? 'none':''; $('#dashes').setAttribute('transform',`rotate(${Math.floor(c*12)*30})`);
+  [...$('#dashes').children].forEach((r,i)=>r.setAttribute('opacity',(0.15+0.85*((i+Math.floor(c*12))%12)/11).toFixed(2)));
+  $('#okc').setAttribute('r',(64*E.outBack(ok)).toFixed(1)); $('#okc').style.display=ok>0?'':'none';
+  const okp=$('#okp'); const len=95; okp.style.strokeDasharray=len; okp.style.strokeDashoffset=len*(1-E.outCubic(seg(c,clickT+1.2,clickT+1.6))); okp.style.display=ok>0?'':'none';
+  $('#mtitle').textContent= ok>0? 'PAYMENT SUCCESSFUL':'PROCESSING PAYMENT';
+  $('#msub').textContent= ok>0? 'Thank you — your order is confirmed. A receipt is on its way to your email.':'Hold on — Paystack is confirming your payment.';
+  $('#mord').style.opacity=seg(c,clickT+1.5,clickT+1.8);
+  // callouts
+  const cc=[[200,890,1.6,3.0],[1000,890,2.2,3.6],[660,790,clickT+1.5,9]];
+  cc.forEach(([x,y,a,b],i)=>{const e=$('#cc'+i); const u=E.outExpo(seg(c,a,a+.5))*(1-seg(c,b,b+.3)); show(e,u>0.001); e.style.left=x+'px'; e.style.top=y+'px'; e.style.opacity=u; e.style.transform=`translateY(${(1-u)*16}px)`; if(i===2){e.style.left='0px';e.style.width='1920px';e.style.justifyContent='center';}});
+  // cursor
+  let cur=null; if(c>1.4 && c<clickT+0.9){ cur=path(t,[[T.check0+1.4,1500,1150],[T.check0+clickT-0.1,1360,M.payY],[T.check0+clickT+0.9,1360,M.payY]]); }
+  if(cur) cursorAt(cur[0],cur[1],true); else cursorAt(0,0,false);
+  clickFx(4,1360,M.payY,t,T.check0+clickT);
+}
+
+function renderFinale(t){
+  const f=t-T.fin0;
+  const fin=$('#finale');
+  // grow from success circle (center at modal circle position)
+  const cx=960, cy=250+70+80;
+  const g=E.inOutExpo(seg(f,0.1,0.75));
+  const col=E.inOutExpo(seg(t,T.collapse0,T.collapse0+1.0));
+  let r= lerp(64,2300,g); let px=cx,py=cy;
+  if(col>0){ r=lerp(2300,13,col); px=lerp(960,DOT.x,col); py=lerp(540,DOT.y,col); }
+  fin.style.clipPath=`circle(${r}px at ${px}px ${py}px)`;
+  fin.style.background = g<0.25? '#2f6b46' : '#0c0c0b';
+  const fo = col>0? cl((r-80)/500) : 1; [...fin.children].forEach(e=>e.style.visibility=fo>0.01?'visible':'hidden'); fin.style.setProperty('--fo',fo); [...fin.children].forEach(e=>{ if(e.id!=='url'&&e.id!=='fword') e.style.opacity=fo; });
+  $('#fword').style.opacity=fo;
+  const spans=[...$('#fword').children];
+  spans.forEach((sp,i)=>{const u=E.outExpo(seg(f,0.7+i*0.05,1.5+i*0.05)); sp.firstChild.style.transform=`translateY(${(1-u)*105}%)`;});
+  const zoom=1+0.05*seg(f,0.7,3.6); $('#fword').style.transform=`scale(${zoom})`;
+  $('#fk').style.opacity=E.outCubic(seg(f,1.2,1.6)); $('#fk').style.letterSpacing=lerp(.6,.32,E.outCubic(seg(f,1.2,2.0)))+'em';
+  const uu=E.outBack(seg(f,1.4,1.9)); $('#url').style.transform=`translateX(-50%) scale(${uu})`; $('#url').style.opacity=cl(uu)*fo;
+  const URL='classiccc.shop'; const n=Math.floor(cl((f-1.9)/0.8)*URL.length); $('#urltxt').textContent=URL.slice(0,n);
+  $('#caret').style.opacity= (Math.floor(f*3)%2)?1:0;
+  $('#live').querySelector('b').style.opacity=0.4+0.6*Math.abs(Math.sin(f*3));
+  const so=E.outExpo(seg(f,1.6,2.4));
+  STRIP.concat(STRIP).forEach((_,i)=>{const e=$('#fs'+i); const x=((i*152 - f*70)%(STRIP.length*152)+STRIP.length*152)%(STRIP.length*152) - 152; e.style.left=x+'px'; e.style.transform=`translateY(${(1-so)*220 + Math.sin(i*1.7+f*2)*8}px)`; e.style.opacity=0.85;});
+}
+
+function render(t){
+  t=((t%TOTAL)+TOTAL)%TOTAL;
+  const vis={
+    void: t<T.brand0 || t>=T.collapse0,
+    brand: t>=T.brand0-0.01 && t<T.site0+0.05,
+    site: t>=T.site0 && t<T.orbit0+0.02,
+    orbit: t>=T.orbit0 && t<T.check0+0.4,
+    check: t>=T.check0-0.4 && t<T.fin0+0.8,
+    finale: t>=T.fin0 && t<TOTAL,
+  };
+  for(const k in L) show(L[k],vis[k]);
+  // z-order
+  L.void.style.zIndex= t>=T.collapse0? 0 : 1;
+  L.finale.style.zIndex= 10; L.check.style.zIndex=6; L.orbit.style.zIndex=4; L.site.style.zIndex=3; L.brand.style.zIndex=2;
+  if(vis.void) renderVoid(t);
+  if(vis.brand) renderBrand(t);
+  if(vis.site) renderSite(t);
+  if(vis.orbit) renderOrbit(t);
+  if(vis.check) renderCheck(t);
+  if(vis.finale) renderFinale(t);
+  if(!vis.site && !vis.check) cursorAt(0,0,false);
+  if(vis.site && vis.check && t>=T.check0) {}
+  for(let i=0;i<8;i++) if(!(vis.site||vis.check)) $('#ck'+i).style.display='none';
+  // grain jitter
+  const gx=Math.floor(((t*60*7919)%256)), gy=Math.floor(((t*60*104729)%256));
+  $('#grain').style.transform=`translate(${gx}px,${gy}px)`; $('#grain2').style.transform=`translate(${(gy*3)%256}px,${(gx*5)%256}px)`;
+  $('#grain2').style.opacity = (vis.void&&!vis.brand)? 0 : .06;
+}
+window.render=render;
+window.ready=(async()=>{
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
+  await Promise.all([...document.images].map(i=>i.decode?i.decode().catch(()=>0):0));
+  // measure with site visible & untransformed
+  for(const k in L) show(L[k],k==='site'||k==='check'); show($('#prodBody'),true); show($('#shopBody'),true);
+  measure(); const pb=$('#pay').getBoundingClientRect(); M.payY=pb.top+pb.height/2;
+  render(0); return true;
+})();
+</script>
+</body></html>
